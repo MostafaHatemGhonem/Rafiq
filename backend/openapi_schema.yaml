@@ -1586,9 +1586,8 @@ components:
           readOnly: true
         repetitions_count:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
           title: عدد المرات (اختياري)
         notes:
@@ -2185,9 +2184,8 @@ components:
           readOnly: true
         achieved_value:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           title: القيمة المنجزة
         notes:
           type: string
@@ -2691,9 +2689,8 @@ components:
           maxLength: 64
         from_ayah:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
           title: من آية
         to_surah:
@@ -2702,9 +2699,8 @@ components:
           maxLength: 64
         to_ayah:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
           title: إلى آية
         notes:
@@ -3041,9 +3037,8 @@ components:
           maxLength: 10
         daily_quran_target_pages:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           title: الورد القرآني اليومي المستهدف (بالصفحات)
         updated_at:
           type: string
@@ -3080,9 +3075,8 @@ components:
           maxLength: 10
         daily_quran_target_pages:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           title: الورد القرآني اليومي المستهدف (بالصفحات)
     UserPublicSummary:
       type: object

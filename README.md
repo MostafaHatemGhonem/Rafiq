@@ -2,29 +2,26 @@
 
 > **«نتعاون على الطاعة، ونذكر بعضنا بالآخرة، ونساعد بعضنا على الاستمرار»**
 
-مشروع **رفيق** مبني وفق معمارية **Modular Monolith** المعتمدة في وثائق المشروع (`PRD v1.0` + `System Architecture v1.0` + `Database Design v0.1 -> v1.0`).
+**رفيق** هو تطبيق ويب متجاوب وقابل للتثبيت كتطبيق هاتف (**PWA**) يساعد الأفراد ومجموعات الأصدقاء على بناء عادات عبادة مستدامة (الصلوات الخمس، الورد القرآني، الأذكار، الأهداف المشتركة والشخصية، والمراجعة اليومية بمهلة 12 ساعة) مع التزام كامل بالخصوصية (**Privacy by Design**).
 
 ---
 
-## هيكل المشروع الحالي
+## هيكل المشروع (Monorepo)
 
-- `backend/` — تطبيق الخادم (**Django 5.2 + Django REST Framework + SimpleJWT + drf-spectacular**) مقسّم إلى 8 تطبيقات مستقلة المسؤوليات:
-  - `apps/accounts` — الحسابات، الملفات الشخصية، ومصادقة JWT.
-  - `apps/groups` — المجموعات الخاصة، المنطقة الزمنية لكل مجموعة، الدعوات، الصلاحيات، ولوحة التقدم الجماعية المحمية بالخصوصية.
-  - `apps/goals` — تعريفات الأهداف القابلة لإعادة الاستخدام، الأهداف المشتركة الإلزامية، والأهداف الشخصية الخاصة.
-  - `apps/tracking` — سجلات الصلوات الخمس، القرآن الكريم، الأذكار، والعادات الإضافية.
-  - `apps/daily_review` — المراجعة اليومية الخاصة ومهلة السماح لمدة 12 ساعة بعد نهاية اليوم.
-  - `apps/points` — سجل حركات النقاط (`Points Ledger`) والشارات ولوحة الترتيب الاختيارية دون أي خصم عقابي.
-  - `apps/reminders` — التذكيرات الإيمانية الموثقة من القرآن الكريم والصحيحين.
-  - `apps/notifications` — الإشعارات داخل التطبيق وتفضيلات المستخدم وتنبيهات المهلة.
-- `docs/` — وثائق تصميم قاعدة البيانات التفصيلية (`Database_Design_v1.0.md`) ومرجع الواجهات (`API_Reference_v1.0.md`).
-- `docker-compose.yml` — تشغيل PostgreSQL 16 والـ Backend الجاهز للإنتاج.
+| المجلد / الملف | الوصف | دليل التشغيل التفصيلي |
+| --- | --- | --- |
+| `backend/` | خادم **Django 5.2 + Django REST Framework** (معمارية Modular Monolith من 8 تطبيقات + JWT + OpenAPI/Swagger) | [backend/README.md](backend/README.md) |
+| `frontend/` | واجهة **Next.js 15 + TypeScript + Tailwind CSS RTL + TanStack Query + PWA** | [frontend/README.md](frontend/README.md) |
+| `docs/` | تصميم قاعدة البيانات التفصيلي ومخطط ERD ومرجع واجهات الـ REST API | [Database Design](docs/Database_Design_v1.0.md) • [API Reference](docs/API_Reference_v1.0.md) |
+| `docker-compose.yml` | تشغيل **PostgreSQL 16** والـ Backend عبر Docker | — |
 
 ---
 
-## التشغيل السريع محليًا (بدون الحاجة لتشغيل Docker)
+## التشغيل المحلي الكامل (Local Development)
 
-يعمل المشروع محليًا مباشرة عبر SQLite تلقائيًا إذا لم يتم ضبط `DATABASE_URL`:
+لتشغيل الموقع كاملًا على جهازك (الـ Backend والـ Frontend معًا)، افتح نافذتي طرفية (**Terminal 1** و **Terminal 2**):
+
+### الطرفية الأولى: تشغيل الـ Backend (Django API)
 
 ```powershell
 cd backend
@@ -33,20 +30,40 @@ cd backend
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-بعد التشغيل:
-- **فحص حالة الخادم**: `http://127.0.0.1:8000/api/v1/health/`
-- **واجهة التوثيق والتجربة التفاعلية (Swagger UI)**: `http://127.0.0.1:8000/api/docs/`
-- **توثيق ReDoc**: `http://127.0.0.1:8000/api/redoc/`
+- يعمل الـ API على: `http://127.0.0.1:8000/api/v1/`
+- التوثيق التفاعلي (**Swagger UI**): `http://127.0.0.1:8000/api/docs/`
+- **ملاحظة قاعدة البيانات**:
+  - إذا كان لديك ملف `.env.local` في المجلد الرئيسي (المرتبط بمشروع **Neon PostgreSQL**)، سيتصل Django بقاعدة Neon تلقائيًا.
+  - إذا أردت التشغيل على قاعدة **SQLite محلية** فقط بدون إنترنت أو Neon، انقل/عطّل `DATABASE_URL` وسيعمل تلقائيًا بملف `backend/db.sqlite3`.
 
-### حسابات تجريبية جاهزة (بعد تشغيل `seed_rafiq --with-demo`)
-كلمة المرور لجميع الحسابات التجريبية: `RafiqPassword123!`
-- `ahmed@rafiq.app` (مدير مجموعة «رفقاء الفجر والقرآن»)
-- `omar@rafiq.app` (عضو بالمجموعة)
-- `yusuf@rafiq.app` (عضو بالمجموعة مع إخفاء الظهور من لوحة الترتيب)
+### الطرفية الثانية: تشغيل الـ Frontend (Next.js PWA)
+
+```powershell
+cd frontend
+bun install
+bun run dev
+```
+
+*(يمكنك أيضًا استخدام `npm install` ثم `npm run dev` إذا لم تستخدم `bun`).*
+
+- افتح المتصفح على: `http://localhost:3000`
+- تتصل الواجهة افتراضيًا بـ `http://127.0.0.1:8000/api/v1` (ويمكنك تخصيص الرابط عبر إنشاء `frontend/.env.local` من الملف `frontend/.env.local.example`).
 
 ---
 
-## التشغيل باستخدام PostgreSQL و Docker Compose
+## حسابات تجريبية جاهزة (بعد تشغيل `seed_rafiq --with-demo`)
+
+كلمة المرور الموحدة للحسابات التجريبية: `RafiqPassword123!`
+
+| البريد الإلكتروني | اسم المستخدم | الدور في المجموعة التجريبية |
+| --- | --- | --- |
+| `ahmed@rafiq.app` | `ahmed` | مدير مجموعة «رفقاء الفجر والقرآن» |
+| `omar@rafiq.app` | `omar` | عضو بالمجموعة |
+| `yusuf@rafiq.app` | `yusuf` | عضو بالمجموعة (مخفي من لوحة الترتيب لتجربة الخصوصية) |
+
+---
+
+## التشغيل باستخدام Docker Compose (PostgreSQL محلي)
 
 ```powershell
 docker compose up --build -d
@@ -55,9 +72,32 @@ docker compose exec backend python manage.py seed_rafiq --with-demo
 
 ---
 
-## تشغيل الاختبارات الآلية
+## تشغيل الاختبارات والتحقق من البناء
 
+### اختبارات الـ Backend التكاملية (تتحقق من الخصوصية ومهلة الـ 12 ساعة ومنع تكرار النقاط):
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe manage.py test apps.common.tests_integration --verbosity 2
 ```
+
+### التحقق من بناء الـ Frontend (TypeScript + Production Build):
+```powershell
+cd frontend
+bun run build
+```
+
+---
+
+## ملخص النشر السحابي (Neon + Render + Vercel)
+
+1. **قاعدة البيانات (Neon)**: مشروع PostgreSQL سحابي يمنحك رابط `DATABASE_URL`.
+2. **الـ Backend (Render Free)**:
+   - `Root Directory`: `backend`
+   - `Runtime`: `Python 3`
+   - `Build Command`: `pip install -r requirements.txt && python manage.py migrate && python manage.py seed_rafiq`
+   - `Start Command`: `python manage.py runserver 0.0.0.0:$PORT`
+   - `Environment Variables`: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS`, `DATABASE_URL`, `CORS_ALLOWED_ORIGINS`.
+3. **الـ Frontend (Vercel)**:
+   - `Root Directory`: `frontend`
+   - `Environment Variable`: `NEXT_PUBLIC_API_URL=https://<your-render-app>.onrender.com/api/v1`
+4. أضف رابط Vercel الناتج داخل `CORS_ALLOWED_ORIGINS` في Render.

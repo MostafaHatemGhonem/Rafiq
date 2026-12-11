@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #faf8f4;
+  --bg-card: #ffffff;
+  --bg-subtle: #f3efe6;
+  --border-sand: #e8e1d3;
+  --primary: #0f5e4c;
+  --primary-dark: #0a4638;
+  --primary-soft: #e7f3ef;
+  --gold: #c89b3c;
+  --gold-soft: #f8f0dc;
+  --ink: #1a2623;
+  --ink-muted: #5d6c68;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-family: var(--font-cairo), "Cairo", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-page);
+  color: var(--ink);
+}
+
+.font-quran {
+  font-family: var(--font-amiri), "Amiri", Georgia, serif;
+}
+
+.rafiq-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-sand);
+  border-radius: 1.125rem;
+  box-shadow: 0 1px 2px rgba(15, 94, 76, 0.04);
+}
+
+.rafiq-btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.rafiq-btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-dark);
+}
+
+.rafiq-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Safe area bottom padding for installed iOS/Android PWAs */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

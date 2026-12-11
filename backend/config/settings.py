@@ -12,15 +12,20 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Lightweight .env loader for local development
-_env_file = BASE_DIR / ".env"
-if _env_file.exists():
-    for _raw_line in _env_file.read_text(encoding="utf-8").splitlines():
-        _line = _raw_line.strip()
-        if not _line or _line.startswith("#") or "=" not in _line:
-            continue
-        _k, _v = _line.split("=", 1)
-        os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+# Lightweight .env loader for local development (checks backend/ and repo root .env & .env.local)
+for _env_file in (
+    BASE_DIR / ".env",
+    BASE_DIR / ".env.local",
+    BASE_DIR.parent / ".env",
+    BASE_DIR.parent / ".env.local",
+):
+    if _env_file.exists():
+        for _raw_line in _env_file.read_text(encoding="utf-8").splitlines():
+            _line = _raw_line.strip()
+            if not _line or _line.startswith("#") or "=" not in _line:
+                continue
+            _k, _v = _line.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
@@ -94,15 +99,25 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 # Database: PostgreSQL via DATABASE_URL with automatic SQLite local fallback
+import sys as _sys
+
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
-if DATABASE_URL:
+if "test" in _sys.argv and not os.environ.get("USE_REMOTE_TEST_DB"):
     DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
-        )
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "test_db.sqlite3",
+        }
     }
+elif DATABASE_URL:
+    _pg_config = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0 if "-pooler." in DATABASE_URL else 600,
+        conn_health_checks=True,
+    )
+    if "-pooler." in DATABASE_URL:
+        _pg_config["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES = {"default": _pg_config}
 else:
     DATABASES = {
         "default": {
