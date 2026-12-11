@@ -1,0 +1,3138 @@
+openapi: 3.0.3
+info:
+  title: رفيق (Rafiq) REST API
+  version: 1.0.0
+  description: منصة للصحبة الصالحة والمتابعة اليومية للعبادات — Modular Monolith مبني
+    باستخدام Django REST Framework مع خصوصية مدمجة (Privacy by Design).
+paths:
+  /:
+    get:
+      operationId: root_retrieve
+      description: Health & architecture overview endpoint for Rafiq Backend.
+      summary: فحص حالة الخادم ومعمارية النظام
+      tags:
+      - Health
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/accounts/change-password/:
+    post:
+      operationId: api_v1_accounts_change_password_create
+      description: Change the authenticated user's password.
+      summary: تغيير كلمة المرور
+      tags:
+      - Accounts & Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/accounts/me/:
+    get:
+      operationId: api_v1_accounts_me_retrieve
+      description: Retrieve or update the authenticated user's profile and privacy
+        settings.
+      summary: عرض بيانات الحساب والملف الشخصي
+      tags:
+      - Accounts & Auth
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+    patch:
+      operationId: api_v1_accounts_me_partial_update
+      description: Retrieve or update the authenticated user's profile and privacy
+        settings.
+      summary: تحديث الملف الشخصي وإعدادات الخصوصية
+      tags:
+      - Accounts & Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserMeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserMeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserMeRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: api_v1_auth_login_create
+      description: Authenticate using email or username + password and return JWT
+        tokens.
+      summary: تسجيل الدخول بالبريد أو اسم المستخدم
+      tags:
+      - Accounts & Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: api_v1_auth_logout_create
+      description: Blacklist the provided JWT refresh token to terminate the session.
+      summary: تسجيل الخروج وإبطال رمز التحديث
+      tags:
+      - Accounts & Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: api_v1_auth_register_create
+      description: Create a new Rafiq user account and return JWT access/refresh tokens.
+      summary: إنشاء حساب جديد
+      tags:
+      - Accounts & Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: api_v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/daily-review/:
+    get:
+      operationId: api_v1_daily_review_retrieve
+      description: Retrieve the authenticated user's private Daily Review summary
+        for a date.
+      summary: عرض ملخص المراجعة اليومية الخاص ومهلة الـ 12 ساعة
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Daily Review
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/daily-review/complete/:
+    post:
+      operationId: api_v1_daily_review_complete_create
+      description: Mark a day's private Daily Review as completed (within the day
+        or 12-hour grace period).
+      summary: اعتماد إتمام المراجعة اليومية ضمن المهلة المسموحة
+      tags:
+      - Daily Review
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteDailyReviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompleteDailyReviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompleteDailyReviewInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/daily-review/history/:
+    get:
+      operationId: api_v1_daily_review_history_list
+      description: List the authenticated user's private historical Daily Reviews.
+      summary: عرض سجل المراجعات اليومية السابقة الخاصة بالمستخدم
+      tags:
+      - Daily Review
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DailyReviewHistory'
+          description: ''
+  /api/v1/goals/checklist/:
+    get:
+      operationId: api_v1_goals_checklist_retrieve
+      description: Unified daily checklist combining shared GroupGoals + private PersonalGoals
+        with live tracking status.
+      summary: قائمة المتابعة اليومية الموحدة (الأهداف المشتركة والشخصية)
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Goals
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/goals/definitions/:
+    get:
+      operationId: api_v1_goals_definitions_list
+      description: List reusable system GoalDefinitions plus the authenticated user's
+        custom definitions.
+      summary: عرض تعريفات الأهداف القياسية والمخصصة
+      tags:
+      - Goals
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GoalDefinition'
+          description: ''
+  /api/v1/goals/personal/:
+    get:
+      operationId: personal_goals_list
+      description: List or create strictly private PersonalGoals for the authenticated
+        user.
+      summary: عرض الأهداف الشخصية الخاصة بالمستخدم
+      tags:
+      - Goals
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonalGoal'
+          description: ''
+    post:
+      operationId: personal_goals_create
+      description: List or create strictly private PersonalGoals for the authenticated
+        user.
+      summary: إضافة هدف شخصي اختياري خاص
+      tags:
+      - Goals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalCreateInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GoalCreateInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GoalCreateInputRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalGoal'
+          description: ''
+  /api/v1/goals/personal/{goal_id}/:
+    patch:
+      operationId: personal_goals_partial_update
+      description: Update or remove a private PersonalGoal owned by the authenticated
+        user.
+      summary: تعديل هدف شخصي خاص
+      parameters:
+      - in: path
+        name: goal_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Goals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGoalUpdateInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGoalUpdateInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGoalUpdateInputRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalGoal'
+          description: ''
+    delete:
+      operationId: personal_goals_delete
+      description: Update or remove a private PersonalGoal owned by the authenticated
+        user.
+      summary: حذف هدف شخصي خاص
+      parameters:
+      - in: path
+        name: goal_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Goals
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/:
+    get:
+      operationId: groups_list
+      description: List the authenticated user's active private groups or create a
+        new group.
+      summary: عرض مجموعات المستخدم النشطة
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+          description: ''
+    post:
+      operationId: groups_create
+      description: List the authenticated user's active private groups or create a
+        new group.
+      summary: إنشاء مجموعة خاصة جديدة (مع تحديد المنطقة الزمنية)
+      tags:
+      - Groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/v1/groups/{group_id}/:
+    get:
+      operationId: groups_retrieve
+      description: Retrieve, update (Admin only), or deactivate (Admin only) a private
+        group.
+      summary: عرض بيانات مجموعة خاصة
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+    patch:
+      operationId: groups_partial_update
+      description: Retrieve, update (Admin only), or deactivate (Admin only) a private
+        group.
+      summary: تعديل إعدادات المجموعة والمنطقة الزمنية (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+    delete:
+      operationId: groups_deactivate
+      description: Retrieve, update (Admin only), or deactivate (Admin only) a private
+        group.
+      summary: إغلاق المجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/dashboard/:
+    get:
+      operationId: api_v1_groups_dashboard_retrieve
+      description: |-
+        Aggregate group progress dashboard (Privacy by Design).
+        Computes aggregate completion indicators using the group's timezone without exposing individual shortcomings.
+      summary: لوحة مؤشرات الإنجاز الجماعية المحمية بالخصوصية
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: التاريخ بصيغة YYYY-MM-DD (افتراضيًا اليوم حسب المنطقة الزمنية
+          للمجموعة).
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/goals/:
+    get:
+      operationId: group_goals_list
+      description: List shared mandatory GroupGoals (any member) or add one (Group
+        Admin only).
+      summary: عرض الأهداف المشتركة للمجموعة
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Goals
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupGoal'
+          description: ''
+    post:
+      operationId: group_goals_create
+      description: List shared mandatory GroupGoals (any member) or add one (Group
+        Admin only).
+      summary: إضافة هدف مشترك إلزامي للمجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Goals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalCreateInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GoalCreateInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GoalCreateInputRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupGoal'
+          description: ''
+  /api/v1/groups/{group_id}/goals/{goal_id}/:
+    patch:
+      operationId: group_goals_partial_update
+      description: Update or deactivate a shared GroupGoal (Group Admin only).
+      summary: تعديل هدف مشترك في المجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: goal_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Goals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGoalUpdateInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGoalUpdateInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGoalUpdateInputRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupGoal'
+          description: ''
+    delete:
+      operationId: group_goals_delete
+      description: Update or deactivate a shared GroupGoal (Group Admin only).
+      summary: حذف هدف مشترك من المجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: goal_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Goals
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/invitations/:
+    get:
+      operationId: api_v1_groups_invitations_list
+      description: List or create group invitation tokens (Group Admin only).
+      summary: عرض دعوات المجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupInvitation'
+          description: ''
+    post:
+      operationId: api_v1_groups_invitations_create
+      description: List or create group invitation tokens (Group Admin only).
+      summary: إنشاء رمز دعوة جديد للمجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupInvitationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GroupInvitationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GroupInvitationCreateRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupInvitation'
+          description: ''
+  /api/v1/groups/{group_id}/invitations/{invitation_id}/revoke/:
+    post:
+      operationId: api_v1_groups_invitations_revoke_create
+      description: Revoke an active group invitation token (Group Admin only).
+      summary: إلغاء دعوة انضمام (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupInvitation'
+          description: ''
+  /api/v1/groups/{group_id}/leaderboard/:
+    get:
+      operationId: api_v1_groups_leaderboard_retrieve
+      description: |-
+        Return the optional Group Leaderboard (`?period=daily|weekly|monthly`),
+        respecting group settings, group timezone, and each member's opt-in privacy preference.
+      summary: لوحة ترتيب المجموعة الاختيارية (للأعضاء الموافقين على الظهور فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - daily
+          - monthly
+          - weekly
+      tags:
+      - Points & Badges
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/leave/:
+    post:
+      operationId: api_v1_groups_leave_create
+      description: Leave a private group.
+      summary: مغادرة المجموعة
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/members/:
+    get:
+      operationId: api_v1_groups_members_list
+      description: List active members of a private group (minimal safe public profile
+        fields only).
+      summary: عرض أعضاء المجموعة النشطين
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupMembership'
+          description: ''
+  /api/v1/groups/{group_id}/members/{membership_id}/:
+    patch:
+      operationId: api_v1_groups_members_partial_update
+      description: Promote/demote or remove a group member (Group Admin only).
+      summary: تغيير دور عضو في المجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: membership_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupMemberRoleUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupMemberRoleUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupMemberRoleUpdateRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupMembership'
+          description: ''
+    delete:
+      operationId: api_v1_groups_members_destroy
+      description: Promote/demote or remove a group member (Group Admin only).
+      summary: إزالة عضو من المجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: membership_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/privacy/:
+    patch:
+      operationId: api_v1_groups_privacy_partial_update
+      description: Allow a member to show or hide their participation in this group's
+        leaderboard.
+      summary: التحكم في الظهور داخل لوحة ترتيب هذه المجموعة
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupMemberPrivacyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupMemberPrivacyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupMemberPrivacyRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/{group_id}/rotate-invite-code/:
+    post:
+      operationId: api_v1_groups_rotate_invite_code_create
+      description: Rotate the group's quick invite code (Group Admin only).
+      summary: تجديد رمز الدعوة السريع للمجموعة (مدير المجموعة فقط)
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Groups
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/groups/join/:
+    post:
+      operationId: api_v1_groups_join_create
+      description: Join a private group using an invitation code or token.
+      summary: الانضمام إلى مجموعة خاصة عبر رمز دعوة
+      tags:
+      - Groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinGroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JoinGroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JoinGroupRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: api_v1_health_retrieve
+      description: Health & architecture overview endpoint for Rafiq Backend.
+      summary: فحص حالة الخادم ومعمارية النظام
+      tags:
+      - Health
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: api_v1_notifications_retrieve
+      description: List the authenticated user's notifications with unread counter.
+      summary: عرض إشعارات المستخدم
+      parameters:
+      - in: query
+        name: unread_only
+        schema:
+          type: boolean
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/notifications/{notification_id}/read/:
+    post:
+      operationId: api_v1_notifications_read_create
+      description: Mark a single notification as read.
+      summary: تعليم إشعار كمقروء
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/preferences/:
+    get:
+      operationId: api_v1_notifications_preferences_retrieve
+      description: Retrieve or customize the authenticated user's notification preferences.
+      summary: عرض تفضيلات الإشعارات
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+    patch:
+      operationId: api_v1_notifications_preferences_partial_update
+      description: Retrieve or customize the authenticated user's notification preferences.
+      summary: تخصيص أو إيقاف تفضيلات الإشعارات
+      tags:
+      - Notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationPreferenceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationPreferenceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationPreferenceRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreference'
+          description: ''
+  /api/v1/notifications/read-all/:
+    post:
+      operationId: api_v1_notifications_read_all_create
+      description: Mark all unread notifications for the authenticated user as read.
+      summary: تعليم جميع الإشعارات كمقروءة
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/points/me/:
+    get:
+      operationId: api_v1_points_me_retrieve
+      description: Return the authenticated user's XP totals, earned badges, available
+        badges, and recent ledger.
+      summary: عرض رصيد النقاط والشارات وسجل الحركات
+      tags:
+      - Points & Badges
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/points/rules/:
+    get:
+      operationId: api_v1_points_rules_retrieve
+      description: Return transparent XP rules and ethical principles.
+      summary: قواعد احتساب النقاط والمبادئ الأخلاقية
+      tags:
+      - Points & Badges
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/reminders/:
+    get:
+      operationId: api_v1_reminders_list
+      description: List verified Islamic reminders filtered optionally by `topic`
+        and `content_type`.
+      summary: استعراض التذكيرات الإيمانية الموثقة
+      parameters:
+      - in: query
+        name: content_type
+        schema:
+          type: string
+          enum:
+          - ayah
+          - hadith
+      - in: query
+        name: topic
+        schema:
+          type: string
+          enum:
+          - companionship
+          - dhikr
+          - hereafter
+          - prayer
+          - repentance
+          - time
+      tags:
+      - Reminders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reminder'
+          description: ''
+  /api/v1/reminders/daily/:
+    get:
+      operationId: api_v1_reminders_daily_retrieve
+      description: Return today's verified faith reminder (respecting group timezone
+        if authenticated).
+      summary: التذكير الإيماني الموثق لليوم
+      parameters:
+      - in: query
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Reminders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/tracking/adhkar/:
+    post:
+      operationId: api_v1_tracking_adhkar_create
+      description: Record or update daily Adhkar (morning, evening, after-prayer,
+        sleep, general).
+      summary: تسجيل أو تحديث ورد الأذكار
+      tags:
+      - Tracking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdhkarUpsertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdhkarUpsertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdhkarUpsertRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdhkarRecord'
+          description: ''
+  /api/v1/tracking/day/:
+    get:
+      operationId: api_v1_tracking_day_retrieve
+      description: |-
+        Return the authenticated user's complete day sheet (Prayers, Quran, Adhkar, Habits)
+        plus the 12-hour grace window status (`is_editable`, `is_read_only`, `grace_deadline_at`).
+      summary: عرض ورقة المتابعة اليومية الشاملة وحالة مهلة الـ 12 ساعة
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Tracking
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/tracking/habits/:
+    post:
+      operationId: api_v1_tracking_habits_create
+      description: Record or update additional/customizable worship habits (Witr,
+        Qiyam, Sadaqah, etc.).
+      summary: تسجيل أو تحديث عادة أو هدف إيماني إضافي
+      tags:
+      - Tracking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabitUpsertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HabitUpsertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HabitUpsertRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HabitRecord'
+          description: ''
+  /api/v1/tracking/me/stats/:
+    get:
+      operationId: api_v1_tracking_me_stats_retrieve
+      description: |-
+        Personal dashboard statistics visible ONLY to the authenticated user (PRD §5.11).
+        Includes detailed personal breakdown (`on_time`, `late`, `missed`, `not_recorded`) without exposing to groups.
+      summary: إحصائيات المستخدم الشخصية الخاصة
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+      - in: query
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Tracking
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/tracking/prayers/:
+    post:
+      operationId: api_v1_tracking_prayers_create
+      description: Record or update one of the 5 daily prayers (enforcing the 12-hour
+        grace period).
+      summary: تسجيل أو تحديث حالة صلاة مفروضة
+      tags:
+      - Tracking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrayerUpsertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrayerUpsertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrayerUpsertRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrayerRecord'
+          description: ''
+  /api/v1/tracking/prayers/batch/:
+    post:
+      operationId: api_v1_tracking_prayers_batch_create
+      description: Batch-record multiple prayers for a date in one step.
+      summary: تسجيل عدة صلوات في خطوة واحدة
+      tags:
+      - Tracking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrayerBatchUpsertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PrayerBatchUpsertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PrayerBatchUpsertRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrayerRecord'
+          description: ''
+  /api/v1/tracking/quran/:
+    post:
+      operationId: api_v1_tracking_quran_create
+      description: Record or update daily Quran wird, memorization, or revision.
+      summary: تسجيل أو تحديث الورد القرآني / الحفظ / المراجعة
+      tags:
+      - Tracking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuranUpsertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuranUpsertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuranUpsertRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuranRecord'
+          description: ''
+components:
+  schemas:
+    AdhkarCategoryEnum:
+      enum:
+      - morning
+      - evening
+      - after_prayer
+      - sleep
+      - general
+      type: string
+      description: |-
+        * `morning` - أذكار الصباح
+        * `evening` - أذكار المساء
+        * `after_prayer` - أذكار ما بعد الصلاة
+        * `sleep` - أذكار النوم
+        * `general` - ذكر مطلق
+    AdhkarRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          title: التاريخ
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AdhkarCategoryEnum'
+          title: نوع الأذكار
+        category_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AdhkarRecordStatusEnum'
+          title: الحالة
+        status_display:
+          type: string
+          readOnly: true
+        repetitions_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: عدد المرات (اختياري)
+        notes:
+          type: string
+          title: ملاحظات خاصة
+          maxLength: 255
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - category_display
+      - date
+      - id
+      - status_display
+      - updated_at
+    AdhkarRecordStatusEnum:
+      enum:
+      - completed
+      - not_performed
+      - not_recorded
+      type: string
+      description: |-
+        * `completed` - مكتمل
+        * `not_performed` - لم أؤدِّه
+        * `not_recorded` - لم يتم التسجيل
+    AdhkarUpsertRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        group_id:
+          type: string
+          format: uuid
+          nullable: true
+        category:
+          $ref: '#/components/schemas/AdhkarCategoryEnum'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AdhkarRecordStatusEnum'
+          default: completed
+        repetitions_count:
+          type: integer
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - category
+      - date
+    ChangePasswordRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - current_password
+      - new_password
+    CompleteDailyReviewInputRequest:
+      type: object
+      properties:
+        review_date:
+          type: string
+          format: date
+        group_id:
+          type: string
+          format: uuid
+          nullable: true
+        reflection_note:
+          type: string
+          default: ''
+          maxLength: 1500
+      required:
+      - review_date
+    CompletionStatusEnum:
+      enum:
+      - completed
+      - partial
+      - not_performed
+      - not_recorded
+      type: string
+      description: |-
+        * `completed` - مكتمل
+        * `partial` - إنجاز جزئي
+        * `not_performed` - لم أؤدِّه
+        * `not_recorded` - لم يتم التسجيل
+    ContentTypeEnum:
+      enum:
+      - ayah
+      - hadith
+      type: string
+      description: |-
+        * `ayah` - آية قرآنية
+        * `hadith` - حديث نبوي شريف
+    DailyReviewHistory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        review_date:
+          type: string
+          format: date
+          readOnly: true
+          title: تاريخ المراجعة
+        timezone_used:
+          type: string
+          readOnly: true
+          title: المنطقة الزمنية المعتمدة
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DailyReviewStatusEnum'
+          readOnly: true
+          title: حالة المراجعة
+        status_display:
+          type: string
+          readOnly: true
+        reflection_note:
+          type: string
+          readOnly: true
+          title: خاطرة / محاسبة شخصية خاصة
+          description: ملاحظة خاصة بالمستخدم وحده لا تظهر لأي عضو في المجموعة.
+        completed_count:
+          type: integer
+          readOnly: true
+          title: عدد المكتمل
+        partial_count:
+          type: integer
+          readOnly: true
+          title: عدد المنجز جزئيًا
+        not_performed_count:
+          type: integer
+          readOnly: true
+          title: عدد المصرح بعدم أدائه
+        unrecorded_count:
+          type: integer
+          readOnly: true
+          title: عدد غير المسجل
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: وقت إتمام المراجعة
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - completed_count
+      - id
+      - not_performed_count
+      - partial_count
+      - reflection_note
+      - review_date
+      - reviewed_at
+      - status
+      - status_display
+      - timezone_used
+      - unrecorded_count
+      - updated_at
+    DailyReviewStatusEnum:
+      enum:
+      - pending
+      - reviewed
+      - locked
+      type: string
+      description: |-
+        * `pending` - قيد المراجعة
+        * `reviewed` - تمت المراجعة
+        * `locked` - مغلقة (للقراءة فقط)
+    FrequencyEnum:
+      enum:
+      - daily
+      - weekly
+      type: string
+      description: |-
+        * `daily` - يومي
+        * `weekly` - أسبوعي
+    GoalCategoryEnum:
+      enum:
+      - prayer
+      - quran
+      - adhkar
+      - habit
+      type: string
+      description: |-
+        * `prayer` - الصلاة
+        * `quran` - القرآن الكريم
+        * `adhkar` - الأذكار
+        * `habit` - عادات وطاعات إضافية
+    GoalCreateInputRequest:
+      type: object
+      properties:
+        goal_definition_id:
+          type: string
+          format: uuid
+          nullable: true
+        custom_name:
+          type: string
+          default: ''
+          maxLength: 140
+        category:
+          allOf:
+          - $ref: '#/components/schemas/GoalCategoryEnum'
+          default: habit
+        default_unit:
+          type: string
+          minLength: 1
+          default: مرة
+          maxLength: 32
+        custom_title:
+          type: string
+          default: ''
+          maxLength: 140
+        target_value:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        frequency:
+          allOf:
+          - $ref: '#/components/schemas/FrequencyEnum'
+          default: daily
+        effective_from:
+          type: string
+          format: date
+    GoalDefinition:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+          title: الرمز المرجعي
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+          title: اسم الهدف
+        category:
+          allOf:
+          - $ref: '#/components/schemas/GoalCategoryEnum'
+          readOnly: true
+          title: التصنيف
+        tracking_type:
+          allOf:
+          - $ref: '#/components/schemas/TrackingTypeEnum'
+          readOnly: true
+          title: نوع المتابعة
+        tracking_key:
+          type: string
+          readOnly: true
+          title: مفتاح الربط بسجلات المتابعة
+          description: 'مثال: all_five, fajr, reading, memorization, morning, evening
+            أو فارغ للأهداف المخصصة.'
+        default_unit:
+          type: string
+          readOnly: true
+          title: وحدة القياس
+        default_target_value:
+          type: integer
+          readOnly: true
+          title: القيمة الافتراضية المستهدفة
+        description:
+          type: string
+          readOnly: true
+          title: الوصف
+        is_system:
+          type: boolean
+          readOnly: true
+          title: تعريف أساسي من النظام
+      required:
+      - category
+      - code
+      - default_target_value
+      - default_unit
+      - description
+      - id
+      - is_system
+      - name
+      - tracking_key
+      - tracking_type
+    Group:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          title: اسم المجموعة
+          maxLength: 120
+        description:
+          type: string
+          title: وصف المجموعة
+        timezone:
+          type: string
+          default: Africa/Cairo
+        invite_code:
+          type: string
+          nullable: true
+          description: Expose quick invite code to active members (or restrict if
+            needed).
+          readOnly: true
+        enable_leaderboard:
+          type: boolean
+          title: تفعيل لوحة الترتيب الاختيارية
+        enable_congregation_bonus:
+          type: boolean
+          title: نقاط إضافية لصلاة الجماعة
+        is_active:
+          type: boolean
+          readOnly: true
+          title: نشطة
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/UserPublicSummary'
+          readOnly: true
+        my_role:
+          type: string
+          nullable: true
+          readOnly: true
+        my_show_in_leaderboard:
+          type: boolean
+          nullable: true
+          readOnly: true
+        members_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - id
+      - invite_code
+      - is_active
+      - members_count
+      - my_role
+      - my_show_in_leaderboard
+      - name
+      - updated_at
+    GroupGoal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        group:
+          type: string
+          format: uuid
+          readOnly: true
+          title: المجموعة
+        goal_definition:
+          allOf:
+          - $ref: '#/components/schemas/GoalDefinition'
+          readOnly: true
+        display_title:
+          type: string
+          readOnly: true
+        custom_title:
+          type: string
+          readOnly: true
+          title: عنوان مخصص للمجموعة
+        target_value:
+          type: integer
+          readOnly: true
+          title: القيمة المستهدفة
+        frequency:
+          allOf:
+          - $ref: '#/components/schemas/FrequencyEnum'
+          readOnly: true
+          title: الدورية
+        is_mandatory:
+          type: boolean
+          readOnly: true
+          title: هدف متابعة مشترك إلزامي
+          description: إلزامي كهدف متابعة مشترك داخل المجموعة، وليس فرضًا قسريًا.
+        is_active:
+          type: boolean
+          readOnly: true
+          default: true
+          title: نشط
+        effective_from:
+          type: string
+          format: date
+          readOnly: true
+          title: يسري اعتبارًا من
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - custom_title
+      - display_title
+      - effective_from
+      - frequency
+      - goal_definition
+      - group
+      - id
+      - is_active
+      - is_mandatory
+      - target_value
+    GroupInvitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          title: رمز الدعوة
+        invited_email:
+          type: string
+          format: email
+          readOnly: true
+          title: بريد المدعو (اختياري)
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/UserPublicSummary'
+          readOnly: true
+        max_uses:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: الحد الأقصى للاستخدام
+        uses_count:
+          type: integer
+          readOnly: true
+          title: عدد مرات الاستخدام
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: تاريخ الانتهاء
+        status:
+          allOf:
+          - $ref: '#/components/schemas/GroupInvitationStatusEnum'
+          readOnly: true
+          title: الحالة
+        is_valid:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - created_by
+      - expires_at
+      - id
+      - invited_email
+      - is_valid
+      - max_uses
+      - status
+      - uses_count
+    GroupInvitationCreateRequest:
+      type: object
+      properties:
+        invited_email:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
+        max_uses:
+          type: integer
+          minimum: 1
+          nullable: true
+        expires_in_hours:
+          type: integer
+          maximum: 8760
+          minimum: 1
+          nullable: true
+          default: 168
+    GroupInvitationStatusEnum:
+      enum:
+      - active
+      - revoked
+      - expired
+      type: string
+      description: |-
+        * `active` - نشطة
+        * `revoked` - ملغاة
+        * `expired` - منتهية
+    GroupMembership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/UserPublicSummary'
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+          title: الدور
+        is_active:
+          type: boolean
+          readOnly: true
+          title: عضوية نشطة
+        joined_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: تاريخ الانضمام
+      required:
+      - id
+      - is_active
+      - joined_at
+      - role
+      - user
+    GroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: اسم المجموعة
+          maxLength: 120
+        description:
+          type: string
+          title: وصف المجموعة
+        timezone:
+          type: string
+          minLength: 1
+          default: Africa/Cairo
+        enable_leaderboard:
+          type: boolean
+          title: تفعيل لوحة الترتيب الاختيارية
+        enable_congregation_bonus:
+          type: boolean
+          title: نقاط إضافية لصلاة الجماعة
+      required:
+      - name
+    HabitRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          title: التاريخ
+        goal_definition:
+          type: string
+          format: uuid
+          title: تعريف الهدف/العادة
+        title:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CompletionStatusEnum'
+          title: الحالة
+        status_display:
+          type: string
+          readOnly: true
+        achieved_value:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: القيمة المنجزة
+        notes:
+          type: string
+          title: ملاحظات خاصة
+          maxLength: 255
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date
+      - goal_definition
+      - id
+      - status_display
+      - title
+      - updated_at
+    HabitUpsertRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        group_id:
+          type: string
+          format: uuid
+          nullable: true
+        goal_definition_id:
+          type: string
+          format: uuid
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CompletionStatusEnum'
+          default: completed
+        achieved_value:
+          type: integer
+          maximum: 10000
+          minimum: 0
+          default: 1
+        notes:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - date
+      - goal_definition_id
+    JoinGroupRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+      required:
+      - code
+    LoginRequest:
+      type: object
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          description: البريد الإلكتروني أو اسم المستخدم
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - identifier
+      - password
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        notification_type:
+          allOf:
+          - $ref: '#/components/schemas/NotificationTypeEnum'
+          readOnly: true
+          title: نوع الإشعار
+        notification_type_display:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: العنوان
+        body:
+          type: string
+          readOnly: true
+          title: محتوى الإشعار
+        group:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          title: المجموعة المرتبطة
+        action_url:
+          type: string
+          readOnly: true
+          title: رابط الإجراء
+        is_read:
+          type: boolean
+          readOnly: true
+          title: مقروء
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: وقت القراءة
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action_url
+      - body
+      - created_at
+      - group
+      - id
+      - is_read
+      - notification_type
+      - notification_type_display
+      - read_at
+      - title
+    NotificationPreference:
+      type: object
+      properties:
+        enable_all:
+          type: boolean
+          title: تفعيل جميع الإشعارات
+        daily_review_reminder:
+          type: boolean
+          title: تنبيه المراجعة اليومية
+        daily_review_reminder_time:
+          type: string
+          format: time
+          title: موعد تنبيه المراجعة اليومية
+        grace_period_warning:
+          type: boolean
+          title: تنبيه قبل انتهاء مهلة الـ 12 ساعة
+        goal_reminders:
+          type: boolean
+          title: تذكيرات الأهداف والورد والأذكار
+        group_updates:
+          type: boolean
+          title: تحديثات المجموعات والدعوات
+        motivational_reminders:
+          type: boolean
+          title: التذكيرات الإيمانية والشارات
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    NotificationTypeEnum:
+      enum:
+      - daily_review
+      - grace_period
+      - goal_reminder
+      - group_invite
+      - group_goal
+      - badge_earned
+      - islamic_reminder
+      type: string
+      description: |-
+        * `daily_review` - المراجعة اليومية
+        * `grace_period` - تنبيه مهلة التسجيل
+        * `goal_reminder` - تذكير بالأهداف والورد
+        * `group_invite` - تحديثات المجموعات والدعوات
+        * `group_goal` - هدف مشترك جديد
+        * `badge_earned` - شارة استمرارية جديدة
+        * `islamic_reminder` - تذكير إيماني
+    PatchedGoalUpdateInputRequest:
+      type: object
+      properties:
+        custom_title:
+          type: string
+          maxLength: 140
+        target_value:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        frequency:
+          $ref: '#/components/schemas/FrequencyEnum'
+    PatchedGroupMemberPrivacyRequest:
+      type: object
+      properties:
+        show_in_group_leaderboard:
+          type: boolean
+    PatchedGroupMemberRoleUpdateRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+    PatchedGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: اسم المجموعة
+          maxLength: 120
+        description:
+          type: string
+          title: وصف المجموعة
+        timezone:
+          type: string
+          minLength: 1
+          default: Africa/Cairo
+        enable_leaderboard:
+          type: boolean
+          title: تفعيل لوحة الترتيب الاختيارية
+        enable_congregation_bonus:
+          type: boolean
+          title: نقاط إضافية لصلاة الجماعة
+    PatchedNotificationPreferenceRequest:
+      type: object
+      properties:
+        enable_all:
+          type: boolean
+          title: تفعيل جميع الإشعارات
+        daily_review_reminder:
+          type: boolean
+          title: تنبيه المراجعة اليومية
+        daily_review_reminder_time:
+          type: string
+          format: time
+          title: موعد تنبيه المراجعة اليومية
+        grace_period_warning:
+          type: boolean
+          title: تنبيه قبل انتهاء مهلة الـ 12 ساعة
+        goal_reminders:
+          type: boolean
+          title: تذكيرات الأهداف والورد والأذكار
+        group_updates:
+          type: boolean
+          title: تحديثات المجموعات والدعوات
+        motivational_reminders:
+          type: boolean
+          title: التذكيرات الإيمانية والشارات
+    PatchedUserMeRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: اسم المستخدم
+          maxLength: 50
+        full_name:
+          type: string
+          minLength: 1
+          title: الاسم الكامل
+          maxLength: 120
+        profile:
+          $ref: '#/components/schemas/UserProfileRequest'
+    PersonalGoal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        goal_definition:
+          allOf:
+          - $ref: '#/components/schemas/GoalDefinition'
+          readOnly: true
+        display_title:
+          type: string
+          readOnly: true
+        custom_title:
+          type: string
+          readOnly: true
+          title: عنوان مخصص
+        target_value:
+          type: integer
+          readOnly: true
+          title: القيمة المستهدفة
+        frequency:
+          allOf:
+          - $ref: '#/components/schemas/FrequencyEnum'
+          readOnly: true
+          title: الدورية
+        is_active:
+          type: boolean
+          readOnly: true
+          title: نشط
+        effective_from:
+          type: string
+          format: date
+          readOnly: true
+          title: يسري اعتبارًا من
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - custom_title
+      - display_title
+      - effective_from
+      - frequency
+      - goal_definition
+      - id
+      - is_active
+      - target_value
+    PrayerBatchItemRequest:
+      type: object
+      properties:
+        prayer:
+          $ref: '#/components/schemas/PrayerEnum'
+        status:
+          $ref: '#/components/schemas/PrayerStatusEnum'
+        in_congregation:
+          type: boolean
+          default: false
+        in_mosque:
+          type: boolean
+          default: false
+        first_row:
+          type: boolean
+          default: false
+        notes:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - prayer
+      - status
+    PrayerBatchUpsertRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        group_id:
+          type: string
+          format: uuid
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrayerBatchItemRequest'
+      required:
+      - date
+      - items
+    PrayerEnum:
+      enum:
+      - fajr
+      - dhuhr
+      - asr
+      - maghrib
+      - isha
+      type: string
+      description: |-
+        * `fajr` - الفجر
+        * `dhuhr` - الظهر
+        * `asr` - العصر
+        * `maghrib` - المغرب
+        * `isha` - العشاء
+    PrayerRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          title: التاريخ
+        prayer:
+          allOf:
+          - $ref: '#/components/schemas/PrayerEnum'
+          title: الصلاة
+        prayer_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PrayerStatusEnum'
+          title: الحالة
+        status_display:
+          type: string
+          readOnly: true
+        in_congregation:
+          type: boolean
+          title: في جماعة
+        in_mosque:
+          type: boolean
+          title: في المسجد
+        first_row:
+          type: boolean
+          title: في الصف الأول
+        notes:
+          type: string
+          title: ملاحظات خاصة
+          maxLength: 255
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date
+      - id
+      - prayer
+      - prayer_display
+      - status_display
+      - updated_at
+    PrayerStatusEnum:
+      enum:
+      - on_time
+      - late
+      - missed
+      - not_recorded
+      type: string
+      description: |-
+        * `on_time` - أُديت في الوقت
+        * `late` - أُديت متأخرة
+        * `missed` - لم أؤدِّها
+        * `not_recorded` - لم يتم التسجيل
+    PrayerUpsertRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        group_id:
+          type: string
+          format: uuid
+          nullable: true
+        prayer:
+          $ref: '#/components/schemas/PrayerEnum'
+        status:
+          $ref: '#/components/schemas/PrayerStatusEnum'
+        in_congregation:
+          type: boolean
+          default: false
+        in_mosque:
+          type: boolean
+          default: false
+        first_row:
+          type: boolean
+          default: false
+        notes:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - date
+      - prayer
+      - status
+    QuranRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          title: التاريخ
+        record_type:
+          allOf:
+          - $ref: '#/components/schemas/RecordTypeEnum'
+          title: نوع الورد
+        record_type_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CompletionStatusEnum'
+          title: الحالة
+        status_display:
+          type: string
+          readOnly: true
+        pages_count:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: عدد الصفحات
+        juz_count:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          title: عدد الأجزاء
+        from_surah:
+          type: string
+          title: من سورة
+          maxLength: 64
+        from_ayah:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: من آية
+        to_surah:
+          type: string
+          title: إلى سورة
+          maxLength: 64
+        to_ayah:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: إلى آية
+        notes:
+          type: string
+          title: ملاحظات خاصة
+          maxLength: 255
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date
+      - id
+      - record_type_display
+      - status_display
+      - updated_at
+    QuranUpsertRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        group_id:
+          type: string
+          format: uuid
+          nullable: true
+        record_type:
+          allOf:
+          - $ref: '#/components/schemas/RecordTypeEnum'
+          default: reading
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CompletionStatusEnum'
+          default: completed
+        pages_count:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '0.00'
+        juz_count:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          default: '0.00'
+        from_surah:
+          type: string
+          default: ''
+          maxLength: 64
+        from_ayah:
+          type: integer
+          maximum: 286
+          minimum: 1
+          nullable: true
+        to_surah:
+          type: string
+          default: ''
+          maxLength: 64
+        to_ayah:
+          type: integer
+          maximum: 286
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - date
+    RecordTypeEnum:
+      enum:
+      - reading
+      - memorization
+      - revision
+      type: string
+      description: |-
+        * `reading` - الورد اليومي / تلاوة
+        * `memorization` - حفظ جديد
+        * `revision` - مراجعة محفوظ
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        username:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        default_timezone:
+          type: string
+          minLength: 1
+          default: Africa/Cairo
+        show_on_leaderboard:
+          type: boolean
+          default: true
+        daily_quran_target_pages:
+          type: integer
+          maximum: 604
+          minimum: 1
+          default: 2
+      required:
+      - email
+      - full_name
+      - password
+      - username
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          title: رمز التذكير
+          maxLength: 64
+          pattern: ^[-a-zA-Z0-9_]+$
+        content_type:
+          allOf:
+          - $ref: '#/components/schemas/ContentTypeEnum'
+          title: نوع المحتوى
+        content_type_display:
+          type: string
+          readOnly: true
+        topic:
+          allOf:
+          - $ref: '#/components/schemas/TopicEnum'
+          title: الموضوع
+        topic_display:
+          type: string
+          readOnly: true
+        arabic_text:
+          type: string
+          title: النص الشرعي الموثق
+        citation:
+          type: string
+          readOnly: true
+        surah_name:
+          type: string
+          title: اسم السورة
+          maxLength: 64
+        ayah_number:
+          type: string
+          title: رقم الآية
+          maxLength: 32
+        hadith_reference:
+          type: string
+          title: مرجع الحديث ورقمه
+          maxLength: 160
+        hadith_grade:
+          type: string
+          title: درجة الحديث
+          maxLength: 80
+        reflection_prompt:
+          type: string
+          title: رسالة عملية قصيرة
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ReminderSource'
+          readOnly: true
+      required:
+      - arabic_text
+      - citation
+      - code
+      - content_type
+      - content_type_display
+      - id
+      - source
+      - topic
+      - topic_display
+    ReminderSource:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          title: الرمز المرجعي
+          maxLength: 64
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          title: اسم المصدر
+          maxLength: 150
+        source_type:
+          allOf:
+          - $ref: '#/components/schemas/SourceTypeEnum'
+          title: نوع المصدر
+        source_type_display:
+          type: string
+          readOnly: true
+        authenticity_note:
+          type: string
+          title: ملاحظة التوثيق
+          maxLength: 220
+      required:
+      - code
+      - id
+      - name
+      - source_type
+      - source_type_display
+    RoleEnum:
+      enum:
+      - admin
+      - member
+      type: string
+      description: |-
+        * `admin` - مدير المجموعة
+        * `member` - عضو
+    SourceTypeEnum:
+      enum:
+      - quran
+      - hadith_collection
+      type: string
+      description: |-
+        * `quran` - القرآن الكريم
+        * `hadith_collection` - كتب السنة النبوية المعتمدة
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    TopicEnum:
+      enum:
+      - prayer
+      - time
+      - dhikr
+      - repentance
+      - hereafter
+      - companionship
+      type: string
+      description: |-
+        * `prayer` - المحافظة على الصلاة
+        * `time` - اغتنام الوقت
+        * `dhikr` - الذكر
+        * `repentance` - التوبة والاستغفار
+        * `hereafter` - الاستعداد للآخرة
+        * `companionship` - الصحبة الصالحة والتعاون على البر
+    TrackingTypeEnum:
+      enum:
+      - prayer
+      - quran
+      - adhkar
+      - custom
+      type: string
+      description: |-
+        * `prayer` - مرتبط بسجل الصلاة
+        * `quran` - مرتبط بسجل القرآن
+        * `adhkar` - مرتبط بسجل الأذكار
+        * `custom` - سجل عادة/هدف مخصص
+    UserMe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: البريد الإلكتروني
+        username:
+          type: string
+          title: اسم المستخدم
+          maxLength: 50
+        full_name:
+          type: string
+          title: الاسم الكامل
+          maxLength: 120
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: تاريخ الانضمام
+        profile:
+          $ref: '#/components/schemas/UserProfile'
+      required:
+      - date_joined
+      - email
+      - full_name
+      - id
+      - username
+    UserProfile:
+      type: object
+      properties:
+        bio:
+          type: string
+          title: نبذة شخصية
+          maxLength: 280
+        avatar_url:
+          title: رابط الصورة الرمزية
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        default_timezone:
+          type: string
+        show_on_leaderboard:
+          type: boolean
+          title: إظهار مشاركتي في لوحة الترتيب
+          description: يمكن للمستخدم إخفاء اسمه ومشاركته من لوحة الترتيب في أي وقت.
+        preferred_language:
+          type: string
+          title: اللغة المفضلة
+          maxLength: 10
+        daily_quran_target_pages:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: الورد القرآني اليومي المستهدف (بالصفحات)
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+    UserProfileRequest:
+      type: object
+      properties:
+        bio:
+          type: string
+          title: نبذة شخصية
+          maxLength: 280
+        avatar_url:
+          title: رابط الصورة الرمزية
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        default_timezone:
+          type: string
+          minLength: 1
+        show_on_leaderboard:
+          type: boolean
+          title: إظهار مشاركتي في لوحة الترتيب
+          description: يمكن للمستخدم إخفاء اسمه ومشاركته من لوحة الترتيب في أي وقت.
+        preferred_language:
+          type: string
+          minLength: 1
+          title: اللغة المفضلة
+          maxLength: 10
+        daily_quran_target_pages:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: الورد القرآني اليومي المستهدف (بالصفحات)
+    UserPublicSummary:
+      type: object
+      description: Minimal safe representation of a group peer (never exposes private
+        details or email).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        username:
+          type: string
+          title: اسم المستخدم
+          maxLength: 50
+        full_name:
+          type: string
+          title: الاسم الكامل
+          maxLength: 120
+        avatar_url:
+          type: string
+          readOnly: true
+      required:
+      - avatar_url
+      - full_name
+      - id
+      - username
+    UserPublicSummaryRequest:
+      type: object
+      description: Minimal safe representation of a group peer (never exposes private
+        details or email).
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: اسم المستخدم
+          maxLength: 50
+        full_name:
+          type: string
+          minLength: 1
+          title: الاسم الكامل
+          maxLength: 120
+      required:
+      - full_name
+      - username
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

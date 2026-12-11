@@ -1,0 +1,1 @@
+"""Rafiq Django configuration package."""
