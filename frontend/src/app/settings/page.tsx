@@ -4,13 +4,15 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, LogOut, Save, Settings, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { OfflinePilotAndStorageCard } from "@/components/offline/OfflinePilotAndStorageCard";
+import { PendingLogoutModal } from "@/components/offline/PendingLogoutModal";
 import { useAuth } from "@/context/AuthContext";
 import { usePwa } from "@/components/PwaRegistrar";
 import { ApiError, rafiqApi } from "@/lib/api";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, refreshUser, logout } = useAuth();
+  const { user, refreshUser, inspectBeforeLogout, logout } = useAuth();
   const { canInstall, isStandalone, promptInstall } = usePwa();
 
   const [fullName, setFullName] = useState("");
@@ -19,6 +21,7 @@ export default function SettingsPage() {
   const [showOnLeaderboard, setShowOnLeaderboard] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [pendingLogoutCount, setPendingLogoutCount] = useState<number | null>(null);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -119,6 +122,9 @@ export default function SettingsPage() {
             </button>
           )}
         </section>
+
+        {/* Offline Data Layer Pilot & Device Storage Controls */}
+        <OfflinePilotAndStorageCard />
 
         {/* Profile & Privacy Form */}
         <form onSubmit={handleSaveProfile} className="rafiq-card p-5 space-y-4">
@@ -226,14 +232,41 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={async () => {
+            const inspection = await inspectBeforeLogout();
+            if (inspection?.hasUnsyncedChanges) {
+              setPendingLogoutCount(inspection.totalUnsyncedCount);
+              return;
+            }
             await logout();
             router.replace("/login");
           }}
-          className="md:hidden w-full py-3 rounded-xl text-sm font-bold text-rose-700 bg-rose-50 border border-rose-200 flex items-center justify-center gap-2"
+          className="md:hidden w-full py-3 rounded-xl text-sm font-bold text-rose-700 bg-rose-50 border border-rose-200 flex items-center justify-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           تسجيل الخروج
         </button>
+
+        {pendingLogoutCount !== null && (
+          <PendingLogoutModal
+            unsyncedCount={pendingLogoutCount}
+            onCancel={() => setPendingLogoutCount(null)}
+            onSyncedAndReadyToLogout={async () => {
+              setPendingLogoutCount(null);
+              await logout();
+              router.replace("/login");
+            }}
+            onKeepIsolatedAndLogout={async () => {
+              setPendingLogoutCount(null);
+              await logout({ purgeLocalData: false });
+              router.replace("/login");
+            }}
+            onDiscardAndLogout={async () => {
+              setPendingLogoutCount(null);
+              await logout({ purgeLocalData: true, discardUnsyncedQueue: true });
+              router.replace("/login");
+            }}
+          />
+        )}
       </div>
     </AppShell>
   );

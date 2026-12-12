@@ -1,4 +1,9 @@
 import type {
+  SyncPullResponse,
+  SyncPushRequest,
+  SyncPushResponse,
+} from "@/lib/offline/sync/sync.types";
+import type {
   AuthResponse,
   DailyReminderResponse,
   DailyReviewHistoryItem,
@@ -494,4 +499,16 @@ export const rafiqApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  // Offline Sync Engine (Phase 3)
+  syncPush: (payload: SyncPushRequest) =>
+    apiRequest<SyncPushResponse>("/sync/push", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  syncPull: (sinceRevision = 0) =>
+    apiRequest<SyncPullResponse>(
+      `/sync/pull?since_revision=${encodeURIComponent(String(Math.max(0, Math.trunc(sinceRevision))))}`
+    ),
 };

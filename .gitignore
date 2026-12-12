@@ -22,6 +22,9 @@ staticfiles/
 node_modules/
 .next/
 out/
+frontend/public/sw.js
+frontend/public/sw.js.map
+frontend/public/swe-worker-*.js
 
 # IDE & OS
 .vscode/

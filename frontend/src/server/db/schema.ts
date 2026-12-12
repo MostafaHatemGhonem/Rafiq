@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   text,
@@ -465,4 +466,85 @@ export const notifications = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("idx_rafiq_notif_recipient_read").on(table.recipientId, table.isRead)]
+);
+
+// ============================================================================
+// 9. OFFLINE SYNC ENGINE DOMAIN (Monotonic Revisions, Outbox Receipts, Synced State)
+// ============================================================================
+
+export const userSyncCounters = pgTable("rafiq_user_sync_counters", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  lastRevision: integer("last_revision").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const userDataEntries = pgTable(
+  "rafiq_user_data_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 160 }).notNull(),
+    value: jsonb("value"),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    serverRevision: integer("server_revision").notNull(),
+    clientUpdatedAt: timestamp("client_updated_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("uq_rafiq_user_data_user_key").on(table.userId, table.key),
+    index("idx_rafiq_user_data_user_rev").on(table.userId, table.serverRevision),
+  ]
+);
+
+export const offlineHabitEntries = pgTable(
+  "rafiq_offline_habit_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    goalKey: varchar("goal_key", { length: 120 }).notNull(),
+    date: date("date").notNull(),
+    completed: boolean("completed").notNull().default(false),
+    achievedValue: integer("achieved_value").notNull().default(0),
+    notes: varchar("notes", { length: 255 }).notNull().default(""),
+    serverRevision: integer("server_revision").notNull(),
+    clientUpdatedAt: timestamp("client_updated_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("uq_rafiq_offline_habit_user_goal_date").on(
+      table.userId,
+      table.goalKey,
+      table.date
+    ),
+    index("idx_rafiq_offline_habit_user_rev").on(table.userId, table.serverRevision),
+  ]
+);
+
+export const syncReceipts = pgTable(
+  "rafiq_sync_receipts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    idempotencyKey: varchar("idempotency_key", { length: 220 }).notNull(),
+    entity: varchar("entity", { length: 64 }).notNull(),
+    entityId: varchar("entity_id", { length: 160 }).notNull(),
+    operation: varchar("operation", { length: 24 }).notNull(),
+    serverRevision: integer("server_revision").notNull(),
+    responseSnapshot: jsonb("response_snapshot"),
+    processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("uq_rafiq_sync_receipt_user_idem").on(table.userId, table.idempotencyKey),
+    index("idx_rafiq_sync_receipt_processed").on(table.userId, table.processedAt),
+  ]
 );

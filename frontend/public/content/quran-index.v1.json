@@ -1,0 +1,692 @@
+{
+  "contentId": "quran-index",
+  "version": 1,
+  "totalSurahs": 114,
+  "totalAyahs": 6236,
+  "surahs": [
+    {
+      "number": 1,
+      "arabicName": "الفاتحة",
+      "ayahCount": 7,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 2,
+      "arabicName": "البقرة",
+      "ayahCount": 286,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 3,
+      "arabicName": "آل عمران",
+      "ayahCount": 200,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 4,
+      "arabicName": "النساء",
+      "ayahCount": 176,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 5,
+      "arabicName": "المائدة",
+      "ayahCount": 120,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 6,
+      "arabicName": "الأنعام",
+      "ayahCount": 165,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 7,
+      "arabicName": "الأعراف",
+      "ayahCount": 206,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 8,
+      "arabicName": "الأنفال",
+      "ayahCount": 75,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 9,
+      "arabicName": "التوبة",
+      "ayahCount": 129,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 10,
+      "arabicName": "يونس",
+      "ayahCount": 109,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 11,
+      "arabicName": "هود",
+      "ayahCount": 123,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 12,
+      "arabicName": "يوسف",
+      "ayahCount": 111,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 13,
+      "arabicName": "الرعد",
+      "ayahCount": 43,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 14,
+      "arabicName": "إبراهيم",
+      "ayahCount": 52,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 15,
+      "arabicName": "الحجر",
+      "ayahCount": 99,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 16,
+      "arabicName": "النحل",
+      "ayahCount": 128,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 17,
+      "arabicName": "الإسراء",
+      "ayahCount": 111,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 18,
+      "arabicName": "الكهف",
+      "ayahCount": 110,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 19,
+      "arabicName": "مريم",
+      "ayahCount": 98,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 20,
+      "arabicName": "طه",
+      "ayahCount": 135,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 21,
+      "arabicName": "الأنبياء",
+      "ayahCount": 112,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 22,
+      "arabicName": "الحج",
+      "ayahCount": 78,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 23,
+      "arabicName": "المؤمنون",
+      "ayahCount": 118,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 24,
+      "arabicName": "النور",
+      "ayahCount": 64,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 25,
+      "arabicName": "الفرقان",
+      "ayahCount": 77,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 26,
+      "arabicName": "الشعراء",
+      "ayahCount": 227,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 27,
+      "arabicName": "النمل",
+      "ayahCount": 93,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 28,
+      "arabicName": "القصص",
+      "ayahCount": 88,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 29,
+      "arabicName": "العنكبوت",
+      "ayahCount": 69,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 30,
+      "arabicName": "الروم",
+      "ayahCount": 60,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 31,
+      "arabicName": "لقمان",
+      "ayahCount": 34,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 32,
+      "arabicName": "السجدة",
+      "ayahCount": 30,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 33,
+      "arabicName": "الأحزاب",
+      "ayahCount": 73,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 34,
+      "arabicName": "سبأ",
+      "ayahCount": 54,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 35,
+      "arabicName": "فاطر",
+      "ayahCount": 45,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 36,
+      "arabicName": "يس",
+      "ayahCount": 83,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 37,
+      "arabicName": "الصافات",
+      "ayahCount": 182,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 38,
+      "arabicName": "ص",
+      "ayahCount": 88,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 39,
+      "arabicName": "الزمر",
+      "ayahCount": 75,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 40,
+      "arabicName": "غافر",
+      "ayahCount": 85,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 41,
+      "arabicName": "فصلت",
+      "ayahCount": 54,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 42,
+      "arabicName": "الشورى",
+      "ayahCount": 53,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 43,
+      "arabicName": "الزخرف",
+      "ayahCount": 89,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 44,
+      "arabicName": "الدخان",
+      "ayahCount": 59,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 45,
+      "arabicName": "الجاثية",
+      "ayahCount": 37,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 46,
+      "arabicName": "الأحقاف",
+      "ayahCount": 35,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 47,
+      "arabicName": "محمد",
+      "ayahCount": 38,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 48,
+      "arabicName": "الفتح",
+      "ayahCount": 29,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 49,
+      "arabicName": "الحجرات",
+      "ayahCount": 18,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 50,
+      "arabicName": "ق",
+      "ayahCount": 45,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 51,
+      "arabicName": "الذاريات",
+      "ayahCount": 60,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 52,
+      "arabicName": "الطور",
+      "ayahCount": 49,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 53,
+      "arabicName": "النجم",
+      "ayahCount": 62,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 54,
+      "arabicName": "القمر",
+      "ayahCount": 55,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 55,
+      "arabicName": "الرحمن",
+      "ayahCount": 78,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 56,
+      "arabicName": "الواقعة",
+      "ayahCount": 96,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 57,
+      "arabicName": "الحديد",
+      "ayahCount": 29,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 58,
+      "arabicName": "المجادلة",
+      "ayahCount": 22,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 59,
+      "arabicName": "الحشر",
+      "ayahCount": 24,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 60,
+      "arabicName": "الممتحنة",
+      "ayahCount": 13,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 61,
+      "arabicName": "الصف",
+      "ayahCount": 14,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 62,
+      "arabicName": "الجمعة",
+      "ayahCount": 11,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 63,
+      "arabicName": "المنافقون",
+      "ayahCount": 11,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 64,
+      "arabicName": "التغابن",
+      "ayahCount": 18,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 65,
+      "arabicName": "الطلاق",
+      "ayahCount": 12,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 66,
+      "arabicName": "التحريم",
+      "ayahCount": 12,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 67,
+      "arabicName": "الملك",
+      "ayahCount": 30,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 68,
+      "arabicName": "القلم",
+      "ayahCount": 52,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 69,
+      "arabicName": "الحاقة",
+      "ayahCount": 52,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 70,
+      "arabicName": "المعارج",
+      "ayahCount": 44,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 71,
+      "arabicName": "نوح",
+      "ayahCount": 28,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 72,
+      "arabicName": "الجن",
+      "ayahCount": 28,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 73,
+      "arabicName": "المزمل",
+      "ayahCount": 20,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 74,
+      "arabicName": "المدثر",
+      "ayahCount": 56,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 75,
+      "arabicName": "القيامة",
+      "ayahCount": 40,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 76,
+      "arabicName": "الإنسان",
+      "ayahCount": 31,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 77,
+      "arabicName": "المرسلات",
+      "ayahCount": 50,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 78,
+      "arabicName": "النبأ",
+      "ayahCount": 40,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 79,
+      "arabicName": "النازعات",
+      "ayahCount": 46,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 80,
+      "arabicName": "عبس",
+      "ayahCount": 42,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 81,
+      "arabicName": "التكوير",
+      "ayahCount": 29,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 82,
+      "arabicName": "الانفطار",
+      "ayahCount": 19,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 83,
+      "arabicName": "المطففين",
+      "ayahCount": 36,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 84,
+      "arabicName": "الانشقاق",
+      "ayahCount": 25,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 85,
+      "arabicName": "البروج",
+      "ayahCount": 22,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 86,
+      "arabicName": "الطارق",
+      "ayahCount": 17,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 87,
+      "arabicName": "الأعلى",
+      "ayahCount": 19,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 88,
+      "arabicName": "الغاشية",
+      "ayahCount": 26,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 89,
+      "arabicName": "الفجر",
+      "ayahCount": 30,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 90,
+      "arabicName": "البلد",
+      "ayahCount": 20,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 91,
+      "arabicName": "الشمس",
+      "ayahCount": 15,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 92,
+      "arabicName": "الليل",
+      "ayahCount": 21,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 93,
+      "arabicName": "الضحى",
+      "ayahCount": 11,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 94,
+      "arabicName": "الشرح",
+      "ayahCount": 8,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 95,
+      "arabicName": "التين",
+      "ayahCount": 8,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 96,
+      "arabicName": "العلق",
+      "ayahCount": 19,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 97,
+      "arabicName": "القدر",
+      "ayahCount": 5,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 98,
+      "arabicName": "البينة",
+      "ayahCount": 8,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 99,
+      "arabicName": "الزلزلة",
+      "ayahCount": 8,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 100,
+      "arabicName": "العاديات",
+      "ayahCount": 11,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 101,
+      "arabicName": "القارعة",
+      "ayahCount": 11,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 102,
+      "arabicName": "التكاثر",
+      "ayahCount": 8,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 103,
+      "arabicName": "العصر",
+      "ayahCount": 3,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 104,
+      "arabicName": "الهمزة",
+      "ayahCount": 9,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 105,
+      "arabicName": "الفيل",
+      "ayahCount": 5,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 106,
+      "arabicName": "قريش",
+      "ayahCount": 4,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 107,
+      "arabicName": "الماعون",
+      "ayahCount": 7,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 108,
+      "arabicName": "الكوثر",
+      "ayahCount": 3,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 109,
+      "arabicName": "الكافرون",
+      "ayahCount": 6,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 110,
+      "arabicName": "النصر",
+      "ayahCount": 3,
+      "revelationType": "medinan"
+    },
+    {
+      "number": 111,
+      "arabicName": "المسد",
+      "ayahCount": 5,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 112,
+      "arabicName": "الإخلاص",
+      "ayahCount": 4,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 113,
+      "arabicName": "الفلق",
+      "ayahCount": 5,
+      "revelationType": "meccan"
+    },
+    {
+      "number": 114,
+      "arabicName": "الناس",
+      "ayahCount": 6,
+      "revelationType": "meccan"
+    }
+  ]
+}

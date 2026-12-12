@@ -7,21 +7,32 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+declare global {
+  interface Window {
+    serwist?: {
+      register: () => Promise<ServiceWorkerRegistration | undefined>;
+    };
+  }
+}
+
 interface PwaContextValue {
   canInstall: boolean;
   isStandalone: boolean;
+  isSwReady: boolean;
   promptInstall: () => Promise<void>;
 }
 
 const PwaContext = createContext<PwaContextValue>({
   canInstall: false,
   isStandalone: false,
+  isSwReady: false,
   promptInstall: async () => undefined,
 });
 
 export function PwaProvider({ children }: { children: React.ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [isSwReady, setIsSwReady] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -33,7 +44,27 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     setIsStandalone(standalone);
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      if (process.env.NODE_ENV === "development") {
+        // Prevent leftover production SW caches from interfering with Next.js HMR in local dev
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .catch(() => undefined);
+      } else {
+        const registerWorker = async () => {
+          try {
+            if (window.serwist !== undefined) {
+              await window.serwist.register();
+            } else {
+              await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+            }
+            setIsSwReady(true);
+          } catch {
+            setIsSwReady(false);
+          }
+        };
+        void registerWorker();
+      }
     }
 
     const onBeforeInstall = (e: Event) => {
@@ -41,8 +72,17 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
+    const onAppInstalled = () => {
+      setDeferredPrompt(null);
+      setIsStandalone(true);
+    };
+
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    return () => window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
   }, []);
 
   const promptInstall = async () => {
@@ -59,6 +99,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       value={{
         canInstall: Boolean(deferredPrompt) && !isStandalone,
         isStandalone,
+        isSwReady,
         promptInstall,
       }}
     >

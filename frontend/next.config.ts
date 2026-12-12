@@ -1,4 +1,25 @@
+import withSerwistInit from "@serwist/next";
 import type { NextConfig } from "next";
+
+const swRevision =
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.npm_package_version ||
+  "rafiq-offline-shell-v1";
+
+const withSerwist = withSerwistInit({
+  swSrc: "src/app/sw.ts",
+  swDest: "public/sw.js",
+  cacheOnNavigation: true,
+  // CRITICAL: Do NOT force-reload the browser tab when returning online;
+  // SyncEngine synchronizes pending Outbox changes seamlessly in the background.
+  reloadOnOnline: false,
+  register: false,
+  disable: process.env.NODE_ENV === "development",
+  additionalPrecacheEntries: [
+    { url: "/", revision: swRevision },
+    { url: "/offline", revision: swRevision },
+  ],
+});
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -21,4 +42,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);
