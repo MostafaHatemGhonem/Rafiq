@@ -102,6 +102,8 @@ export interface GroupDashboardSummary {
     category: string;
     target_value: number;
     unit: string;
+    quran_from_page: number | null;
+    quran_to_page: number | null;
     completed_members_count: number;
     total_members_count: number;
     completion_rate_percent: number;
@@ -136,6 +138,8 @@ export interface GroupGoal {
   display_title: string;
   custom_title: string;
   target_value: number;
+  quran_from_page: number | null;
+  quran_to_page: number | null;
   frequency: "daily" | "weekly";
   is_mandatory: boolean;
   is_active: boolean;
@@ -149,6 +153,8 @@ export interface PersonalGoal {
   display_title: string;
   custom_title: string;
   target_value: number;
+  quran_from_page: number | null;
+  quran_to_page: number | null;
   frequency: "daily" | "weekly";
   is_active: boolean;
   effective_from: string;
@@ -171,6 +177,8 @@ export interface ChecklistGoalItem {
   status: "completed" | "partial" | "not_performed" | "not_recorded";
   achieved_value: number;
   target_value: number;
+  quran_from_page: number | null;
+  quran_to_page: number | null;
 }
 
 export interface GoalsChecklist {
@@ -208,6 +216,8 @@ export interface QuranDayEntry {
   from_ayah: number | null;
   to_surah: string;
   to_ayah: number | null;
+  from_page: number | null;
+  to_page: number | null;
   notes: string;
   is_recorded: boolean;
   updated_at: string | null;

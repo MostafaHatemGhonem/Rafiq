@@ -30,6 +30,15 @@ export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "/api/v1"
 ).replace(/\/+$/, "");
 
+function normalizeApiPath(path: string): string {
+  if (!API_BASE_URL.startsWith("/")) return path;
+
+  const queryIndex = path.indexOf("?");
+  const pathname = queryIndex === -1 ? path : path.slice(0, queryIndex);
+  const search = queryIndex === -1 ? "" : path.slice(queryIndex);
+  return `${pathname.replace(/\/+$/, "") || "/"}${search}`;
+}
+
 const ACCESS_KEY = "rafiq_access_token";
 const REFRESH_KEY = "rafiq_refresh_token";
 
@@ -114,6 +123,7 @@ export async function apiRequest<T>(
   options: RequestInit & { auth?: boolean } = {}
 ): Promise<T> {
   const { auth = true, headers, ...rest } = options;
+  const requestUrl = `${API_BASE_URL}${normalizeApiPath(path)}`;
   const reqHeaders = new Headers(headers);
   if (!reqHeaders.has("Content-Type") && rest.body) {
     reqHeaders.set("Content-Type", "application/json");
@@ -128,7 +138,7 @@ export async function apiRequest<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(requestUrl, {
       ...rest,
       headers: reqHeaders,
     });
@@ -143,7 +153,7 @@ export async function apiRequest<T>(
     const newAccess = await tryRefreshAccessToken();
     if (newAccess) {
       reqHeaders.set("Authorization", `Bearer ${newAccess}`);
-      response = await fetch(`${API_BASE_URL}${path}`, {
+      response = await fetch(requestUrl, {
         ...rest,
         headers: reqHeaders,
       });
@@ -319,6 +329,8 @@ export const rafiqApi = {
       default_unit?: string;
       custom_title?: string;
       target_value?: number;
+      quran_from_page?: number;
+      quran_to_page?: number;
       frequency?: "daily" | "weekly";
     }
   ) =>
@@ -341,6 +353,8 @@ export const rafiqApi = {
     default_unit?: string;
     custom_title?: string;
     target_value?: number;
+    quran_from_page?: number;
+    quran_to_page?: number;
     frequency?: "daily" | "weekly";
   }) =>
     apiRequest<PersonalGoal>("/goals/personal/", {
@@ -393,6 +407,8 @@ export const rafiqApi = {
     pages_count: number;
     from_surah?: string;
     to_surah?: string;
+    from_page?: number | null;
+    to_page?: number | null;
     notes?: string;
   }) =>
     apiRequest("/tracking/quran/", {

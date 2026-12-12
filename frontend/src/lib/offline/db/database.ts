@@ -4,6 +4,9 @@ import { applyOfflineDatabaseMigrations, OFFLINE_DB_NAME } from "./migrations";
 import type {
   AppCacheMetadataRecord,
   HabitLocalEntry,
+  PrayerTimesRecord,
+  QuranPageRecord,
+  QuranSurahRecord,
   SyncMetadataRecord,
   SyncQueueItem,
   UserDataRecord,
@@ -15,6 +18,9 @@ export class RafiqOfflineDatabase extends Dexie {
   syncMetadata!: Table<SyncMetadataRecord, string>;
   appCacheMetadata!: Table<AppCacheMetadataRecord, string>;
   habitEntries!: Table<HabitLocalEntry, string>;
+  prayerTimes!: Table<PrayerTimesRecord, string>;
+  quranPages!: Table<QuranPageRecord, number>;
+  quranSurahs!: Table<QuranSurahRecord, number>;
 
   constructor(name: string = OFFLINE_DB_NAME, options?: DexieOptions) {
     super(name, options);

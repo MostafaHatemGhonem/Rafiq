@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { useAuth } from "@/context/AuthContext";
 import { ApiError, rafiqApi } from "@/lib/api";
 
 type GroupTab = "dashboard" | "goals" | "leaderboard" | "members";
@@ -26,12 +27,15 @@ export default function GroupDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const groupId = params.id;
 
   const [tab, setTab] = useState<GroupTab>("dashboard");
   const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [selectedDefId, setSelectedDefId] = useState("");
   const [targetValue, setTargetValue] = useState(1);
+  const [quranFromPage, setQuranFromPage] = useState<number | null>(null);
+  const [quranToPage, setQuranToPage] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -57,6 +61,23 @@ export default function GroupDetailPage() {
     queryFn: rafiqApi.listGoalDefinitions,
     enabled: tab === "goals" && groupQuery.data?.my_role === "admin",
   });
+  const selectedGoalDefinition = definitionsQuery.data?.find(
+    (definition) => definition.id === selectedDefId
+  );
+  const isQuranGoal = selectedGoalDefinition?.tracking_type === "quran";
+  const hasQuranPageRange = quranFromPage !== null || quranToPage !== null;
+  const isInvalidQuranPageRange =
+    hasQuranPageRange &&
+    (quranFromPage === null ||
+      quranToPage === null ||
+      quranFromPage > quranToPage);
+  const quranRangePageCount =
+    isQuranGoal &&
+    quranFromPage !== null &&
+    quranToPage !== null &&
+    quranFromPage <= quranToPage
+      ? quranToPage - quranFromPage + 1
+      : null;
 
   const leaderboardQuery = useQuery({
     queryKey: ["group-leaderboard", groupId, period],
@@ -71,12 +92,18 @@ export default function GroupDetailPage() {
   });
 
   const addGoalMutation = useMutation({
-    mutationFn: (payload: { goal_definition_id: string; target_value: number }) =>
-      rafiqApi.createGroupGoal(groupId, payload),
+    mutationFn: (payload: {
+      goal_definition_id: string;
+      target_value: number;
+      quran_from_page?: number;
+      quran_to_page?: number;
+    }) => rafiqApi.createGroupGoal(groupId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["group-goals", groupId] });
       queryClient.invalidateQueries({ queryKey: ["group-dashboard", groupId] });
       setSelectedDefId("");
+      setQuranFromPage(null);
+      setQuranToPage(null);
       setFeedback({ type: "ok", text: "تمت إضافة الهدف المشترك لجميع أعضاء المجموعة." });
     },
     onError: (err) => {
@@ -123,6 +150,51 @@ export default function GroupDetailPage() {
       setFeedback({
         type: "err",
         text: err instanceof ApiError ? err.message : "تعذر مغادرة المجموعة.",
+      });
+    },
+  });
+
+  const updateMemberRoleMutation = useMutation({
+    mutationFn: ({
+      membershipId,
+      role,
+    }: {
+      membershipId: string;
+      role: "admin" | "member";
+    }) => rafiqApi.updateGroupMemberRole(groupId, membershipId, role),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["group-members", groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group", groupId] });
+      setFeedback({
+        type: "ok",
+        text:
+          variables.role === "admin"
+            ? "تمت ترقية العضو إلى مدير للمجموعة."
+            : "تم تغيير صلاحية العضو إلى عضو.",
+      });
+    },
+    onError: (err) => {
+      setFeedback({
+        type: "err",
+        text: err instanceof ApiError ? err.message : "تعذر تحديث صلاحية العضو.",
+      });
+    },
+  });
+
+  const removeMemberMutation = useMutation({
+    mutationFn: (membershipId: string) =>
+      rafiqApi.removeGroupMember(groupId, membershipId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["group-members", groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group", groupId] });
+      queryClient.invalidateQueries({ queryKey: ["group-dashboard", groupId] });
+      queryClient.invalidateQueries({ queryKey: ["groups"] });
+      setFeedback({ type: "ok", text: "تمت إزالة العضو من المجموعة." });
+    },
+    onError: (err) => {
+      setFeedback({
+        type: "err",
+        text: err instanceof ApiError ? err.message : "تعذرت إزالة العضو.",
       });
     },
   });
@@ -263,6 +335,11 @@ export default function GroupDetailPage() {
                           {g.completed_members_count} / {g.total_members_count} ({g.completion_rate_percent}%)
                         </span>
                       </div>
+                      {g.quran_from_page !== null && g.quran_to_page !== null && (
+                        <p className="text-[11px] text-[#5D6C68]">
+                          صفحات القرآن: {g.quran_from_page}–{g.quran_to_page}
+                        </p>
+                      )}
                       <div className="h-2.5 rounded-full bg-[#EFECE3] overflow-hidden">
                         <div
                           className="h-full rounded-full bg-[#0F5E4C] transition-all"
@@ -308,6 +385,11 @@ export default function GroupDetailPage() {
                           المستهدف: {g.target_value} {g.goal_definition.default_unit} (
                           {g.frequency === "daily" ? "يومي" : "أسبوعي"})
                         </div>
+                        {g.quran_from_page !== null && g.quran_to_page !== null && (
+                          <div className="mt-1 text-xs font-semibold text-[#0F5E4C]">
+                            صفحات القرآن: {g.quran_from_page}–{g.quran_to_page}
+                          </div>
+                        )}
                       </div>
                       {isAdmin && (
                         <button
@@ -331,10 +413,18 @@ export default function GroupDetailPage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!selectedDefId) return;
+                  if (!selectedDefId || isInvalidQuranPageRange) return;
                   addGoalMutation.mutate({
                     goal_definition_id: selectedDefId,
-                    target_value: targetValue,
+                    target_value: quranRangePageCount ?? targetValue,
+                    quran_from_page:
+                      quranRangePageCount !== null
+                        ? quranFromPage ?? undefined
+                        : undefined,
+                    quran_to_page:
+                      quranRangePageCount !== null
+                        ? quranToPage ?? undefined
+                        : undefined,
                   });
                 }}
                 className="rafiq-card p-5 space-y-3.5"
@@ -350,6 +440,8 @@ export default function GroupDetailPage() {
                     onChange={(e) => {
                       const val = e.target.value;
                       setSelectedDefId(val);
+                      setQuranFromPage(null);
+                      setQuranToPage(null);
                       const def = definitionsQuery.data?.find((d) => d.id === val);
                       if (def) setTargetValue(def.default_target_value);
                     }}
@@ -362,19 +454,90 @@ export default function GroupDetailPage() {
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="number"
-                    min={1}
-                    max={1000}
-                    value={targetValue}
-                    onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
-                    className="rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] px-3 py-2 text-sm"
-                    placeholder="المستهدف"
-                  />
+                  {isQuranGoal && (
+                    <div className="sm:col-span-3 space-y-2 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] p-3">
+                      <p className="text-xs font-semibold text-[#34423E]">
+                        نطاق صفحات القرآن المشترك (اختياري)
+                      </p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="space-y-1 text-xs text-[#5D6C68]">
+                          <span>من صفحة</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={604}
+                            value={quranFromPage ?? ""}
+                            onChange={(event) =>
+                              setQuranFromPage(
+                                event.target.value === ""
+                                  ? null
+                                  : Number(event.target.value)
+                              )
+                            }
+                            className="w-full rounded-xl border border-[#E8E1D3] bg-white px-3 py-2 text-sm"
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs text-[#5D6C68]">
+                          <span>إلى صفحة</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={604}
+                            value={quranToPage ?? ""}
+                            onChange={(event) =>
+                              setQuranToPage(
+                                event.target.value === ""
+                                  ? null
+                                  : Number(event.target.value)
+                              )
+                            }
+                            className="w-full rounded-xl border border-[#E8E1D3] bg-white px-3 py-2 text-sm"
+                          />
+                        </label>
+                      </div>
+                      {isInvalidQuranPageRange ? (
+                        <p role="alert" className="text-xs text-rose-700">
+                          أدخل صفحتي البداية والنهاية، وتأكد أن البداية لا تتجاوز النهاية.
+                        </p>
+                      ) : quranRangePageCount !== null ? (
+                        <p className="text-xs text-[#5D6C68]">
+                          مستهدف كل عضو: {quranRangePageCount} صفحة.
+                        </p>
+                      ) : (
+                        <label className="block space-y-1 text-xs text-[#5D6C68]">
+                          <span>أو حدد عدد الصفحات المستهدف لكل عضو</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={1000}
+                            value={targetValue}
+                            onChange={(event) =>
+                              setTargetValue(Number(event.target.value) || 1)
+                            }
+                            className="w-full rounded-xl border border-[#E8E1D3] bg-white px-3 py-2 text-sm"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  )}
+                  {!isQuranGoal && (
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={targetValue}
+                      onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
+                      className="rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] px-3 py-2 text-sm"
+                      placeholder="المستهدف"
+                    />
+                  )}
                 </div>
                 <button
                   type="submit"
-                  disabled={addGoalMutation.isPending}
+                  disabled={
+                    addGoalMutation.isPending ||
+                    (isQuranGoal && isInvalidQuranPageRange)
+                  }
                   className="rafiq-btn-primary px-5 py-2 rounded-xl text-sm font-bold cursor-pointer"
                 >
                   {addGoalMutation.isPending ? "جاري الإضافة..." : "إضافة للمجموعة"}
@@ -507,20 +670,79 @@ export default function GroupDetailPage() {
               </div>
 
               <div className="space-y-2">
+                {membersQuery.isPending && (
+                  <p className="text-xs text-[#5D6C68]">جاري تحميل الأعضاء...</p>
+                )}
+                {membersQuery.error && (
+                  <p role="alert" className="text-xs text-rose-700">
+                    تعذر تحميل أعضاء المجموعة.
+                  </p>
+                )}
                 {membersQuery.data?.map((m) => (
                   <div
                     key={m.id}
-                    className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E8E1D3] flex items-center justify-between"
+                    className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E8E1D3] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <div className="font-bold text-sm text-[#1A2623]">{m.user.full_name}</div>
                       <div className="text-xs text-[#5D6C68]">@{m.user.username}</div>
                     </div>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-[#E8E1D3] text-[#0F5E4C]">
-                      {m.role === "admin" ? "مدير المجموعة" : "عضو"}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-[#E8E1D3] text-[#0F5E4C]">
+                        {m.role === "admin" ? "مدير المجموعة" : "عضو"}
+                      </span>
+                      {isAdmin && m.user.id !== user?.id && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={
+                              updateMemberRoleMutation.isPending ||
+                              removeMemberMutation.isPending
+                            }
+                            onClick={() => {
+                              const role = m.role === "admin" ? "member" : "admin";
+                              const action =
+                                role === "admin" ? "ترقية هذا العضو إلى مدير" : "تغيير دوره إلى عضو";
+                              if (confirm(`هل تريد ${action}؟`)) {
+                                updateMemberRoleMutation.mutate({
+                                  membershipId: m.id,
+                                  role,
+                                });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBE2DA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F5E4C] disabled:opacity-50"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            {m.role === "admin" ? "تخفيض إلى عضو" : "جعله مديراً"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={
+                              updateMemberRoleMutation.isPending ||
+                              removeMemberMutation.isPending
+                            }
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  `هل أنت متأكد من إزالة ${m.user.full_name} من المجموعة؟`
+                                )
+                              ) {
+                                removeMemberMutation.mutate(m.id);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            إزالة
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))}
+                {membersQuery.data?.length === 0 && (
+                  <p className="text-xs text-[#5D6C68]">لا يوجد أعضاء نشطون.</p>
+                )}
               </div>
             </div>
 

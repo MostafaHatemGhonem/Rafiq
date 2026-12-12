@@ -21,9 +21,16 @@ export default function RemindersPage() {
   const [contentType, setContentType] = useState("");
 
   const remindersQuery = useQuery({
-    queryKey: ["reminders", topic, contentType],
-    queryFn: () => rafiqApi.listReminders(topic || undefined, contentType || undefined),
+    queryKey: ["reminders"],
+    queryFn: () => rafiqApi.listReminders(),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
   });
+  const reminders = remindersQuery.data?.filter(
+    (item) =>
+      (!topic || item.topic === topic) &&
+      (!contentType || item.content_type === contentType)
+  );
 
   return (
     <AppShell>
@@ -85,7 +92,7 @@ export default function RemindersPage() {
           </div>
         ) : (
           <div className="space-y-3.5">
-            {remindersQuery.data?.map((item) => (
+            {reminders?.map((item) => (
               <article key={item.id} className="rafiq-card p-5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#E7F3EF] text-[#0F5E4C] font-bold">

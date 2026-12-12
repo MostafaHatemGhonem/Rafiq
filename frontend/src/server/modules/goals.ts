@@ -3,6 +3,7 @@ import { getDb, schema } from "@/server/db";
 import { AppError } from "@/server/lib/http";
 import { getLocalToday } from "@/server/lib/timezones";
 import { createNotification } from "./notifications";
+import { calculateQuranRangeGoalProgress } from "./quran-goal-range";
 import { buildUserDayTrackingSnapshot } from "./tracking";
 
 export function serializeGoalDefinition(def: typeof schema.goalDefinitions.$inferSelect) {
@@ -18,6 +19,42 @@ export function serializeGoalDefinition(def: typeof schema.goalDefinitions.$infe
     description: def.description,
     is_system: def.isSystem,
   };
+}
+
+function resolveQuranPageRange(params: {
+  trackingType: string;
+  fromPage?: number | null;
+  toPage?: number | null;
+}) {
+  const fromPage = params.fromPage ?? null;
+  const toPage = params.toPage ?? null;
+  if (fromPage === null && toPage === null) {
+    return { fromPage: null, toPage: null };
+  }
+  if (
+    params.trackingType !== "quran" ||
+    fromPage === null ||
+    toPage === null ||
+    !Number.isInteger(fromPage) ||
+    !Number.isInteger(toPage) ||
+    fromPage < 1 ||
+    toPage > 604 ||
+    fromPage > toPage
+  ) {
+    throw new AppError("نطاق الصفحات يجب أن يكون صحيحًا ومرتبطًا بهدف قرآن.", 400);
+  }
+  return { fromPage, toPage };
+}
+
+function getGoalTargetValue(
+  requestedValue: number | undefined,
+  defaultValue: number,
+  pageRange: { fromPage: number | null; toPage: number | null }
+) {
+  if (pageRange.fromPage !== null && pageRange.toPage !== null) {
+    return pageRange.toPage - pageRange.fromPage + 1;
+  }
+  return requestedValue ?? defaultValue;
 }
 
 export async function listAvailableGoalDefinitions(userId: string) {
@@ -58,6 +95,8 @@ export async function listActiveGroupGoals(groupId: string, onDate?: string) {
     display_title: goal.customTitle || def.name,
     custom_title: goal.customTitle,
     target_value: goal.targetValue,
+    quran_from_page: goal.quranFromPage,
+    quran_to_page: goal.quranToPage,
     frequency: goal.frequency,
     is_mandatory: goal.isMandatory,
     is_active: goal.isActive,
@@ -90,6 +129,8 @@ export async function listActivePersonalGoals(userId: string, onDate?: string) {
     display_title: goal.customTitle || def.name,
     custom_title: goal.customTitle,
     target_value: goal.targetValue,
+    quran_from_page: goal.quranFromPage,
+    quran_to_page: goal.quranToPage,
     frequency: goal.frequency,
     is_active: goal.isActive,
     effective_from: goal.effectiveFrom,
@@ -148,6 +189,8 @@ export async function createGroupGoal(params: {
   defaultUnit?: string;
   customTitle?: string;
   targetValue?: number;
+  quranFromPage?: number | null;
+  quranToPage?: number | null;
   frequency?: string;
   effectiveFrom?: string;
 }) {
@@ -160,6 +203,16 @@ export async function createGroupGoal(params: {
     defaultUnit: params.defaultUnit,
     defaultTargetValue: params.targetValue ?? 1,
   });
+  const pageRange = resolveQuranPageRange({
+    trackingType: def.trackingType,
+    fromPage: params.quranFromPage,
+    toPage: params.quranToPage,
+  });
+  const targetValue = getGoalTargetValue(
+    params.targetValue,
+    def.defaultTargetValue,
+    pageRange
+  );
 
   const existing = await db
     .select({ id: schema.groupGoals.id })
@@ -183,7 +236,9 @@ export async function createGroupGoal(params: {
       groupId: params.group.id,
       goalDefinitionId: def.id,
       customTitle: (params.customTitle || "").trim(),
-      targetValue: params.targetValue ?? def.defaultTargetValue,
+      targetValue,
+      quranFromPage: pageRange.fromPage,
+      quranToPage: pageRange.toPage,
       frequency: params.frequency || "daily",
       isMandatory: true,
       isActive: true,
@@ -221,6 +276,8 @@ export async function createGroupGoal(params: {
     display_title: displayTitle,
     custom_title: goal.customTitle,
     target_value: goal.targetValue,
+    quran_from_page: goal.quranFromPage,
+    quran_to_page: goal.quranToPage,
     frequency: goal.frequency,
     is_mandatory: goal.isMandatory,
     is_active: goal.isActive,
@@ -238,6 +295,8 @@ export async function createPersonalGoal(params: {
   defaultUnit?: string;
   customTitle?: string;
   targetValue?: number;
+  quranFromPage?: number | null;
+  quranToPage?: number | null;
   frequency?: string;
   effectiveFrom?: string;
 }) {
@@ -250,6 +309,16 @@ export async function createPersonalGoal(params: {
     defaultUnit: params.defaultUnit,
     defaultTargetValue: params.targetValue ?? 1,
   });
+  const pageRange = resolveQuranPageRange({
+    trackingType: def.trackingType,
+    fromPage: params.quranFromPage,
+    toPage: params.quranToPage,
+  });
+  const targetValue = getGoalTargetValue(
+    params.targetValue,
+    def.defaultTargetValue,
+    pageRange
+  );
 
   const existing = await db
     .select({ id: schema.personalGoals.id })
@@ -273,7 +342,9 @@ export async function createPersonalGoal(params: {
       userId: params.userId,
       goalDefinitionId: def.id,
       customTitle: (params.customTitle || "").trim(),
-      targetValue: params.targetValue ?? def.defaultTargetValue,
+      targetValue,
+      quranFromPage: pageRange.fromPage,
+      quranToPage: pageRange.toPage,
       frequency: params.frequency || "daily",
       isActive: true,
       effectiveFrom: params.effectiveFrom || today,
@@ -286,6 +357,8 @@ export async function createPersonalGoal(params: {
     display_title: goal.customTitle || def.name,
     custom_title: goal.customTitle,
     target_value: goal.targetValue,
+    quran_from_page: goal.quranFromPage,
+    quran_to_page: goal.quranToPage,
     frequency: goal.frequency,
     is_active: goal.isActive,
     effective_from: goal.effectiveFrom,
@@ -300,6 +373,8 @@ export function evaluateGoalStatusFromSnapshot(params: {
   trackingKey: string;
   goalDefinitionId: string;
   targetValue: number;
+  quranFromPage?: number | null;
+  quranToPage?: number | null;
   snapshot: DaySnapshot;
 }) {
   const { trackingType, trackingKey, goalDefinitionId, targetValue, snapshot } = params;
@@ -346,6 +421,14 @@ export function evaluateGoalStatusFromSnapshot(params: {
       return { status: "not_recorded", achieved_value: 0, target_value: targetValue };
     if (entry.status === "not_performed")
       return { status: "not_performed", achieved_value: 0, target_value: targetValue };
+    if (params.quranFromPage != null && params.quranToPage != null) {
+      return calculateQuranRangeGoalProgress({
+        targetFromPage: params.quranFromPage,
+        targetToPage: params.quranToPage,
+        readFromPage: entry.from_page,
+        readToPage: entry.to_page,
+      });
+    }
     if (entry.pages_count >= targetValue || entry.status === "completed") {
       return {
         status: "completed",
@@ -416,6 +499,8 @@ export async function buildUserDailyGoalsChecklist(params: {
         trackingKey: g.goal_definition.tracking_key,
         goalDefinitionId: g.goal_definition.id,
         targetValue: g.target_value,
+        quranFromPage: g.quran_from_page,
+        quranToPage: g.quran_to_page,
         snapshot,
       });
       groupGoalsItems.push({
@@ -430,6 +515,8 @@ export async function buildUserDailyGoalsChecklist(params: {
         tracking_key: g.goal_definition.tracking_key,
         unit: g.goal_definition.default_unit,
         frequency: g.frequency,
+        quran_from_page: g.quran_from_page,
+        quran_to_page: g.quran_to_page,
         is_mandatory: g.is_mandatory,
         ...evalRes,
       });
@@ -443,6 +530,8 @@ export async function buildUserDailyGoalsChecklist(params: {
       trackingKey: p.goal_definition.tracking_key,
       goalDefinitionId: p.goal_definition.id,
       targetValue: p.target_value,
+      quranFromPage: p.quran_from_page,
+      quranToPage: p.quran_to_page,
       snapshot,
     });
     return {
@@ -455,6 +544,8 @@ export async function buildUserDailyGoalsChecklist(params: {
       tracking_key: p.goal_definition.tracking_key,
       unit: p.goal_definition.default_unit,
       frequency: p.frequency,
+      quran_from_page: p.quran_from_page,
+      quran_to_page: p.quran_to_page,
       ...evalRes,
     };
   });
@@ -496,6 +587,8 @@ export async function evaluateGroupGoalsAggregateProgress(params: {
         trackingKey: g.goal_definition.tracking_key,
         goalDefinitionId: g.goal_definition.id,
         targetValue: g.target_value,
+        quranFromPage: g.quran_from_page,
+        quranToPage: g.quran_to_page,
         snapshot: snap,
       });
       if (res.status === "completed") completedMembers += 1;
@@ -508,6 +601,8 @@ export async function evaluateGroupGoalsAggregateProgress(params: {
       category: g.goal_definition.category,
       target_value: g.target_value,
       unit: g.goal_definition.default_unit,
+      quran_from_page: g.quran_from_page,
+      quran_to_page: g.quran_to_page,
       completed_members_count: completedMembers,
       total_members_count: totalMembers,
       completion_rate_percent: rate,

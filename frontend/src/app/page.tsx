@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   Calendar,
-  Check,
   CheckCircle2,
   Clock,
   Lock,
@@ -18,8 +17,30 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
+import {
+  formatPrayerTime,
+  getCurrentLocation,
+  getSavedManualPrayerLocation,
+  usePrayerTimes,
+} from "@/features/prayer-times";
+import {
+  ADHKAR_CONTENT_QUERY_KEY,
+  fetchCoreAdhkarContent,
+} from "@/features/adhkar/adhkar-content";
+import type {
+  PrayerName,
+  PrayerTimesLocation,
+} from "@/features/prayer-times/types/prayer-times.types";
 import { ApiError, rafiqApi } from "@/lib/api";
-import type { PrayerDayEntry, PrayerStatus } from "@/types/api";
+import type { PrayerDayEntry, PrayerKey, PrayerStatus } from "@/types/api";
+
+const PRAYER_TIME_KEYS: Record<PrayerKey, PrayerName> = {
+  fajr: "Fajr",
+  dhuhr: "Dhuhr",
+  asr: "Asr",
+  maghrib: "Maghrib",
+  isha: "Isha",
+};
 
 const PRAYER_STATUS_OPTIONS: Array<{
   value: PrayerStatus;
@@ -62,7 +83,22 @@ export default function TodayDashboardPage() {
   const [quranType, setQuranType] = useState<"reading" | "memorization" | "revision">("reading");
   const [quranPagesDraft, setQuranPagesDraft] = useState<number | null>(null);
   const [fromSurah, setFromSurah] = useState("");
+  const [fromQuranPageDraft, setFromQuranPageDraft] = useState<number | null | undefined>();
+  const [toQuranPageDraft, setToQuranPageDraft] = useState<number | null | undefined>();
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [prayerLocation, setPrayerLocation] =
+    useState<PrayerTimesLocation | null>(null);
+  const [isResolvingPrayerLocation, setIsResolvingPrayerLocation] =
+    useState(false);
+  const [prayerLocationUnavailable, setPrayerLocationUnavailable] =
+    useState(false);
+
+  const changeSelectedDate = (date: string) => {
+    setSelectedDate(date);
+    setQuranPagesDraft(null);
+    setFromQuranPageDraft(undefined);
+    setToQuranPageDraft(undefined);
+  };
 
   const dayQuery = useQuery({
     queryKey: ["tracking-day", selectedDate, activeGroupId],
@@ -74,7 +110,57 @@ export default function TodayDashboardPage() {
     enabled: Boolean(user),
   });
 
+  const adhkarContentQuery = useQuery({
+    queryKey: ADHKAR_CONTENT_QUERY_KEY,
+    queryFn: fetchCoreAdhkarContent,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
   const effectiveDate = dayQuery.data?.date ?? selectedDate;
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setIsResolvingPrayerLocation(true);
+    try {
+      const savedLocation = getSavedManualPrayerLocation();
+      if (savedLocation) {
+        setPrayerLocation(savedLocation);
+      }
+    } catch {
+      setPrayerLocationUnavailable(true);
+    }
+
+    void getCurrentLocation()
+      .then((location) => {
+        if (!active) return;
+        setPrayerLocation(location);
+        setPrayerLocationUnavailable(false);
+      })
+      .catch(() => {
+        if (active) setPrayerLocationUnavailable(true);
+      })
+      .finally(() => {
+        if (active) setIsResolvingPrayerLocation(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const prayerTimesRequest = useMemo(
+    () =>
+      prayerLocation && effectiveDate
+        ? { ...prayerLocation, date: effectiveDate }
+        : null,
+    [prayerLocation, effectiveDate]
+  );
+  const prayerTimesQuery = usePrayerTimes(prayerTimesRequest);
 
   const checklistQuery = useQuery({
     queryKey: ["goals-checklist", effectiveDate, activeGroupId],
@@ -120,6 +206,8 @@ export default function TodayDashboardPage() {
     onSuccess: () => {
       invalidateDay();
       setQuranPagesDraft(null);
+      setFromQuranPageDraft(undefined);
+      setToQuranPageDraft(undefined);
       showNotice("ok", "تم تسجيل ورد القرآن الكريم بنجاح.");
     },
     onError: (err) => {
@@ -151,6 +239,19 @@ export default function TodayDashboardPage() {
 
   const snapshot = dayQuery.data;
   const isReadOnly = Boolean(snapshot?.window.is_read_only);
+  const showPrayerTimesHint = Boolean(snapshot?.prayers.length) &&
+    (!prayerTimesQuery.data || prayerLocationUnavailable);
+  const prayerTimesHint = prayerTimesQuery.data && prayerLocationUnavailable
+    ? "تعذر تحديد موقع الجهاز؛ نعرض المواقيت للموقع المحفوظ."
+    : isResolvingPrayerLocation && !prayerLocation
+      ? "جارٍ تحديد موقعك..."
+      : prayerTimesQuery.isLoading
+        ? "جارٍ تحميل مواقيت اليوم..."
+        : prayerTimesQuery.isUnavailableOffline
+          ? "لا توجد مواقيت محفوظة لهذا اليوم دون اتصال."
+          : prayerLocationUnavailable
+            ? "تعذر تحديد موقعك تلقائياً."
+            : "مواقيت اليوم غير متاحة حالياً.";
 
   const yesterdayStr = useMemo(() => {
     if (!snapshot?.window.local_today) return "";
@@ -164,6 +265,21 @@ export default function TodayDashboardPage() {
     quranPagesDraft !== null
       ? quranPagesDraft
       : activeQuranEntry?.pages_count || user?.profile.daily_quran_target_pages || 2;
+  const currentFromQuranPage =
+    fromQuranPageDraft !== undefined
+      ? fromQuranPageDraft
+      : activeQuranEntry?.from_page ?? null;
+  const currentToQuranPage =
+    toQuranPageDraft !== undefined
+      ? toQuranPageDraft
+      : activeQuranEntry?.to_page ?? null;
+  const hasQuranPageRange =
+    currentFromQuranPage !== null || currentToQuranPage !== null;
+  const isInvalidQuranPageRange =
+    hasQuranPageRange &&
+    (currentFromQuranPage === null ||
+      currentToQuranPage === null ||
+      currentFromQuranPage > currentToQuranPage);
 
   const customGoals = useMemo(() => {
     const all = [
@@ -221,7 +337,7 @@ export default function TodayDashboardPage() {
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
-              onClick={() => setSelectedDate("")}
+              onClick={() => changeSelectedDate("")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                 !selectedDate || selectedDate === snapshot?.window.local_today
                   ? "bg-[#0F5E4C] text-white"
@@ -233,7 +349,7 @@ export default function TodayDashboardPage() {
             {yesterdayStr && (
               <button
                 type="button"
-                onClick={() => setSelectedDate(yesterdayStr)}
+                onClick={() => changeSelectedDate(yesterdayStr)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                   selectedDate === yesterdayStr
                     ? "bg-[#0F5E4C] text-white"
@@ -250,7 +366,7 @@ export default function TodayDashboardPage() {
                 aria-label="اختيار تاريخ"
                 value={effectiveDate}
                 max={snapshot?.window.local_today}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => changeSelectedDate(e.target.value)}
                 className="w-full sm:w-auto pr-8 pl-2.5 py-1.5 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] text-xs font-semibold text-[#1A2623]"
               />
             </div>
@@ -312,12 +428,26 @@ export default function TodayDashboardPage() {
             </Link>
           </div>
 
+          {showPrayerTimesHint && (
+            <p role="status" className="text-xs text-[#5D6C68]">
+              {prayerTimesHint}{" "}
+              <Link
+                href="/prayer-times"
+                className="font-bold text-[#0F5E4C] underline"
+              >
+                إعداد الموقع
+              </Link>
+            </p>
+          )}
+
           {dayQuery.isLoading ? (
             <div className="py-8 text-center text-sm text-[#5D6C68]">جاري تحميل سجل اليوم...</div>
           ) : (
             <div className="space-y-3">
               {snapshot?.prayers.map((entry) => {
                 const performed = entry.status === "on_time" || entry.status === "late";
+                const prayerTime =
+                  prayerTimesQuery.data?.timings[PRAYER_TIME_KEYS[entry.prayer]];
                 return (
                   <div
                     key={entry.prayer}
@@ -328,6 +458,15 @@ export default function TodayDashboardPage() {
                         <span className="font-bold text-sm sm:text-base text-[#1A2623]">
                           صلاة {entry.prayer_display}
                         </span>
+                        {prayerTime && (
+                          <time
+                            dateTime={prayerTime}
+                            className="text-xs font-semibold text-[#0F5E4C] tabular-nums"
+                            dir="auto"
+                          >
+                            {formatPrayerTime(prayerTime)}
+                          </time>
+                        )}
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#E8E1D3] text-[#5D6C68] shrink-0">
                           {entry.status_display}
                         </span>
@@ -423,6 +562,13 @@ export default function TodayDashboardPage() {
                 </span>
               )}
             </div>
+            {activeQuranEntry?.from_page !== null &&
+              activeQuranEntry?.from_page !== undefined &&
+              activeQuranEntry.to_page !== null && (
+                <p className="text-xs text-[#5D6C68]">
+                  الصفحات المسجلة: {activeQuranEntry.from_page}–{activeQuranEntry.to_page}
+                </p>
+              )}
 
             <div className="flex gap-1.5">
               {(
@@ -438,6 +584,8 @@ export default function TodayDashboardPage() {
                   onClick={() => {
                     setQuranType(key);
                     setQuranPagesDraft(null);
+                    setFromQuranPageDraft(undefined);
+                    setToQuranPageDraft(undefined);
                   }}
                   className={`flex-1 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
                     quranType === key
@@ -455,9 +603,9 @@ export default function TodayDashboardPage() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={isReadOnly}
+                  disabled={isReadOnly || hasQuranPageRange}
                   onClick={() => setQuranPagesDraft(Math.max(0.5, currentPagesValue - 1))}
-                  className="w-8 h-8 rounded-lg bg-white border border-[#E8E1D3] flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white border border-[#E8E1D3] flex items-center justify-center cursor-pointer disabled:opacity-40"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -467,15 +615,16 @@ export default function TodayDashboardPage() {
                   min={0}
                   max={604}
                   disabled={isReadOnly}
+                  readOnly={hasQuranPageRange}
                   value={currentPagesValue}
                   onChange={(e) => setQuranPagesDraft(Number(e.target.value))}
-                  className="w-16 text-center font-bold bg-white border border-[#E8E1D3] rounded-lg py-1 text-sm"
+                  className="w-16 text-center font-bold bg-white border border-[#E8E1D3] rounded-lg py-1 text-sm read-only:bg-[#F3EFE6]"
                 />
                 <button
                   type="button"
-                  disabled={isReadOnly}
+                  disabled={isReadOnly || hasQuranPageRange}
                   onClick={() => setQuranPagesDraft(currentPagesValue + 1)}
-                  className="w-8 h-8 rounded-lg bg-white border border-[#E8E1D3] flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white border border-[#E8E1D3] flex items-center justify-center cursor-pointer disabled:opacity-40"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -491,9 +640,84 @@ export default function TodayDashboardPage() {
               className="w-full rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] px-3 py-2 text-xs focus:outline-none focus:border-[#0F5E4C]"
             />
 
+            <div className="space-y-2 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] p-3">
+              <p className="text-xs font-semibold text-[#34423E]">
+                نطاق الصفحات المقروء (اختياري)
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1 text-xs text-[#5D6C68]">
+                  <span>من صفحة</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={604}
+                    disabled={isReadOnly}
+                    value={currentFromQuranPage ?? ""}
+                    onChange={(event) => {
+                      const fromPage =
+                        event.target.value === "" ? null : Number(event.target.value);
+                      setFromQuranPageDraft(fromPage);
+                      if (
+                        fromPage !== null &&
+                        currentToQuranPage !== null &&
+                        fromPage <= currentToQuranPage
+                      ) {
+                        setQuranPagesDraft(currentToQuranPage - fromPage + 1);
+                      } else {
+                        setQuranPagesDraft(null);
+                      }
+                    }}
+                    className="w-full rounded-lg border border-[#E8E1D3] bg-white px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="space-y-1 text-xs text-[#5D6C68]">
+                  <span>إلى صفحة</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={604}
+                    disabled={isReadOnly}
+                    value={currentToQuranPage ?? ""}
+                    onChange={(event) => {
+                      const toPage =
+                        event.target.value === "" ? null : Number(event.target.value);
+                      setToQuranPageDraft(toPage);
+                      if (
+                        currentFromQuranPage !== null &&
+                        toPage !== null &&
+                        currentFromQuranPage <= toPage
+                      ) {
+                        setQuranPagesDraft(toPage - currentFromQuranPage + 1);
+                      } else {
+                        setQuranPagesDraft(null);
+                      }
+                    }}
+                    className="w-full rounded-lg border border-[#E8E1D3] bg-white px-3 py-2 text-sm"
+                  />
+                </label>
+              </div>
+              {hasQuranPageRange && (
+                <p
+                  className={`text-xs ${
+                    isInvalidQuranPageRange ? "text-rose-700" : "text-[#5D6C68]"
+                  }`}
+                  role={isInvalidQuranPageRange ? "alert" : undefined}
+                >
+                  {isInvalidQuranPageRange
+                    ? "أدخل صفحتي البداية والنهاية، وتأكد أن البداية لا تتجاوز النهاية."
+                    : `سيتم احتساب ${currentPagesValue} صفحة تلقائياً.`}
+                </p>
+              )}
+            </div>
+
             <button
               type="button"
-              disabled={isReadOnly || quranMutation.isPending || !effectiveDate}
+              disabled={
+                isReadOnly ||
+                quranMutation.isPending ||
+                !effectiveDate ||
+                isInvalidQuranPageRange
+              }
               onClick={() =>
                 quranMutation.mutate({
                   date: effectiveDate,
@@ -502,6 +726,8 @@ export default function TodayDashboardPage() {
                   status: currentPagesValue > 0 ? "completed" : "not_performed",
                   pages_count: currentPagesValue,
                   from_surah: fromSurah,
+                  from_page: currentFromQuranPage,
+                  to_page: currentToQuranPage,
                 })
               }
               className="w-full rafiq-btn-primary rounded-xl py-2.5 text-sm font-bold cursor-pointer disabled:opacity-50"
@@ -517,42 +743,109 @@ export default function TodayDashboardPage() {
               الأذكار اليومية
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {adhkarContentQuery.isPending && (
+              <p className="text-xs text-[#5D6C68]">جارٍ تحميل المحتوى الثابت للأذكار...</p>
+            )}
+            {adhkarContentQuery.isError && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-800"
+              >
+                <span>تعذر تحميل نصوص الأذكار. أعد المحاولة عند توفر الاتصال.</span>
+                <button
+                  type="button"
+                  onClick={() => void adhkarContentQuery.refetch()}
+                  className="shrink-0 font-bold underline"
+                >
+                  إعادة المحاولة
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-3">
               {snapshot?.adhkar.map((item) => {
                 const done = item.status === "completed";
+                const contentItems =
+                  adhkarContentQuery.data?.items.filter(
+                    (contentItem) => contentItem.category === item.category
+                  ) ?? [];
                 return (
-                  <button
+                  <article
                     key={item.category}
-                    type="button"
-                    disabled={isReadOnly || adhkarMutation.isPending}
-                    onClick={() =>
-                      adhkarMutation.mutate({
-                        date: effectiveDate,
-                        group_id: activeGroupId,
-                        category: item.category,
-                        status: done ? "not_recorded" : "completed",
-                      })
-                    }
-                    className={`p-3.5 rounded-xl border text-right flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:opacity-50 ${
+                    className={`p-3.5 rounded-xl border space-y-3 ${
                       done
-                        ? "bg-[#E7F3EF] border-[#0F5E4C] text-[#0F5E4C]"
-                        : "bg-[#FAF8F4] border-[#E8E1D3] text-[#1A2623] hover:border-[#0F5E4C]"
+                        ? "bg-[#E7F3EF]/50 border-[#B8D7CC]"
+                        : "bg-[#FAF8F4] border-[#E8E1D3]"
                     }`}
                   >
-                    <div>
-                      <div className="font-bold text-sm">{item.category_display}</div>
-                      <div className="text-[11px] opacity-80">{item.status_display}</div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-bold text-sm">{item.category_display}</div>
+                        <div className="text-[11px] text-[#5D6C68]">
+                          {item.status_display}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isReadOnly || adhkarMutation.isPending}
+                        onClick={() =>
+                          adhkarMutation.mutate({
+                            date: effectiveDate,
+                            group_id: activeGroupId,
+                            category: item.category,
+                            status: done ? "not_recorded" : "completed",
+                          })
+                        }
+                        className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                          done
+                            ? "border-[#0F5E4C] bg-[#0F5E4C] text-white"
+                            : "border-[#D6CEBE] bg-white text-[#1A2623] hover:border-[#0F5E4C]"
+                        }`}
+                      >
+                        {done ? "تم الإنجاز" : "تسجيل الإنجاز"}
+                      </button>
                     </div>
-                    <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center border ${
-                        done
-                          ? "bg-[#0F5E4C] border-[#0F5E4C] text-white"
-                          : "bg-white border-[#D6CEBE]"
-                      }`}
-                    >
-                      {done && <Check className="w-3.5 h-3.5" />}
-                    </div>
-                  </button>
+
+                    {adhkarContentQuery.data && (
+                      <details className="border-t border-[#E8E1D3] pt-2">
+                        <summary className="cursor-pointer text-xs font-bold text-[#0F5E4C]">
+                          عرض الأذكار ({contentItems.length})
+                        </summary>
+                        {contentItems.length > 0 ? (
+                          <div className="mt-3 space-y-3">
+                            {contentItems.map((contentItem) => (
+                              <div
+                                key={contentItem.id}
+                                className="rounded-lg bg-white/80 p-3 space-y-2"
+                              >
+                                <h3 className="text-xs font-bold text-[#34423E]">
+                                  {contentItem.title}
+                                </h3>
+                                <p
+                                  dir="rtl"
+                                  className="text-sm leading-8 text-[#1A2623]"
+                                >
+                                  {contentItem.arabicText}
+                                </p>
+                                <p className="text-[11px] text-[#5D6C68]">
+                                  التكرار: {contentItem.repeatCount}
+                                  {contentItem.repeatNote ? ` (${contentItem.repeatNote})` : ""}
+                                  {" · "}
+                                  {contentItem.reference
+                                    ? `المصدر كما ورد: ${contentItem.reference}`
+                                    : "لم يُذكر المصدر في القائمة"}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-xs text-[#5D6C68]">
+                            لا توجد أذكار ثابتة لهذا التصنيف حالياً.
+                          </p>
+                        )}
+                      </details>
+                    )}
+                  </article>
                 );
               })}
             </div>
@@ -601,6 +894,12 @@ export default function TodayDashboardPage() {
                       <div className="text-xs text-[#5D6C68] mt-1">
                         الإنجاز: {goal.achieved_value} / {goal.target_value} {goal.unit}
                       </div>
+                      {goal.quran_from_page !== null &&
+                        goal.quran_to_page !== null && (
+                          <div className="mt-1 text-xs font-semibold text-[#0F5E4C]">
+                            نطاق القراءة: {goal.quran_from_page}–{goal.quran_to_page}
+                          </div>
+                        )}
                     </div>
 
                     {goal.tracking_type === "custom" ? (

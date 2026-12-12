@@ -13,6 +13,7 @@ export const RAFIQ_CACHE_NAMES = {
   staticJsCss: "rafiq-static-js-css-v1",
   fonts: "rafiq-fonts-v1",
   appIconsAndImages: "rafiq-icons-images-v1",
+  versionedContentJson: "rafiq-versioned-content-json-v1",
   staticContentJson: "rafiq-static-content-json-v1",
   prayerTimesApi: "rafiq-prayer-times-v1",
   pagesRscPrefetch: PAGES_CACHE_NAME.rscPrefetch,
@@ -27,6 +28,7 @@ export type SwRequestCategory =
   | "fonts-cache-first"
   | "js-css-cache-first"
   | "icons-images-cache-first"
+  | "versioned-content-json-cache-first"
   | "static-json-swr"
   | "app-shell-rsc-prefetch"
   | "app-shell-rsc"
@@ -46,6 +48,7 @@ const FONT_HOST_RE = /^fonts\.(?:gstatic|googleapis)\.com$/i;
 const FONT_EXT_RE = /\.(?:woff2?|ttf|otf|eot)$/i;
 const JS_CSS_EXT_RE = /\.(?:js|mjs|css)$/i;
 const ICON_IMAGE_EXT_RE = /\.(?:png|svg|ico|webp|jpg|jpeg|avif)$/i;
+const VERSIONED_CONTENT_JSON_PATH_RE = /^\/content\/.+\.v\d+\.json$/i;
 const STATIC_JSON_PATH_RE = /^\/(?:content|data|datasets)\/.+\.json$/i;
 
 export function isPrayerTimesEndpoint(url: URL, sameOrigin: boolean): boolean {
@@ -80,7 +83,8 @@ export function isPrivateOrUserApiRequest(input: ClassifyRequestInput): boolean 
  * - Prayer Times API -> `NetworkFirst` with cached fallback
  * - JS / CSS / Fonts -> `CacheFirst`
  * - App Icons & Static Images -> `CacheFirst`
- * - Static Content JSON (`/content/*.json`, `/data/*.json`) -> `StaleWhileRevalidate`
+ * - Immutable Versioned Content JSON (`/content/*.vN.json`) -> `CacheFirst`
+ * - Other Static JSON (`/content/*.json`, `/data/*.json`) -> `StaleWhileRevalidate`
  * - App Shell HTML & Next.js RSC -> `NetworkFirst` (falls back to `/offline` when uncached)
  */
 export function classifyServiceWorkerRequest(
@@ -131,7 +135,15 @@ export function classifyServiceWorkerRequest(
     return "js-css-cache-first";
   }
 
-  // 7. Static Versioned Content JSON (Azkar / Quran static datasets) -> Stale While Revalidate
+  // 7. Immutable versioned content JSON -> Cache First
+  if (
+    input.sameOrigin &&
+    VERSIONED_CONTENT_JSON_PATH_RE.test(input.url.pathname)
+  ) {
+    return "versioned-content-json-cache-first";
+  }
+
+  // 8. Other static JSON and the Web Manifest may change without a versioned URL
   if (
     input.sameOrigin &&
     (STATIC_JSON_PATH_RE.test(input.url.pathname) ||
@@ -140,7 +152,7 @@ export function classifyServiceWorkerRequest(
     return "static-json-swr";
   }
 
-  // 8. Next.js App Shell Navigation (RSC Prefetch, RSC Payload, HTML Documents) -> Network First
+  // 9. Next.js App Shell Navigation (RSC Prefetch, RSC Payload, HTML Documents) -> Network First
   if (input.sameOrigin && !input.url.pathname.startsWith("/api/")) {
     const isRsc = input.headers?.get("RSC") === "1";
     const isPrefetch = input.headers?.get("Next-Router-Prefetch") === "1";
@@ -268,7 +280,24 @@ export function buildRafiqRuntimeCaching(): RuntimeCaching[] {
       }),
     },
 
-    // Rule 7: Static JSON Datasets & Web Manifest -> StaleWhileRevalidate
+    // Rule 7: Immutable versioned content can be cached for its full URL lifetime
+    {
+      matcher: matchCategory("versioned-content-json-cache-first"),
+      method: "GET",
+      handler: new CacheFirst({
+        cacheName: RAFIQ_CACHE_NAMES.versionedContentJson,
+        plugins: [
+          new CacheableResponsePlugin({ statuses: [200] }),
+          new ExpirationPlugin({
+            maxEntries: 40,
+            maxAgeSeconds: 60 * 60 * 24 * 365,
+            maxAgeFrom: "last-used",
+          }),
+        ],
+      }),
+    },
+
+    // Rule 8: Other Static JSON Datasets & Web Manifest -> StaleWhileRevalidate
     {
       matcher: matchCategory("static-json-swr"),
       method: "GET",

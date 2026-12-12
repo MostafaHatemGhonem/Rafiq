@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   type ContentAvailabilityReport,
-  CORE_AZKAR_CONTENT_V1,
+  CORE_AZKAR_CONTENT_V2,
   getDefaultContentDownloadManager,
   HabitCheckRepository,
   type HabitLocalEntry,
@@ -82,7 +82,7 @@ export function useOfflinePilot(userId?: string | null) {
     const contentMgr = getDefaultContentDownloadManager();
     const [overview, azkar, quran] = await Promise.all([
       contentMgr.getStorageOverview(),
-      contentMgr.inspectContentStatus(CORE_AZKAR_CONTENT_V1),
+      contentMgr.inspectContentStatus(CORE_AZKAR_CONTENT_V2),
       contentMgr.inspectContentStatus(QURAN_INDEX_CONTENT_V1),
     ]);
     setStorageOverview(overview);
@@ -125,7 +125,7 @@ export function useOfflinePilot(userId?: string | null) {
     setIsContentBusy(true);
     try {
       const contentMgr = getDefaultContentDownloadManager();
-      await contentMgr.downloadContent(CORE_AZKAR_CONTENT_V1, { initiatedByUser: true });
+      await contentMgr.downloadContent(CORE_AZKAR_CONTENT_V2, { initiatedByUser: true });
       await contentMgr.downloadContent(QURAN_INDEX_CONTENT_V1, { initiatedByUser: true });
       await refreshContentAndStorage();
     } finally {

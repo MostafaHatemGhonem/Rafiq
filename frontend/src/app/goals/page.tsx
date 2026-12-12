@@ -15,6 +15,8 @@ export default function PersonalGoalsPage() {
   const [customName, setCustomName] = useState("");
   const [defaultUnit, setDefaultUnit] = useState("مرة");
   const [targetValue, setTargetValue] = useState(1);
+  const [quranFromPage, setQuranFromPage] = useState<number | null>(null);
+  const [quranToPage, setQuranToPage] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const personalQuery = useQuery({
@@ -28,6 +30,24 @@ export default function PersonalGoalsPage() {
     queryFn: rafiqApi.listGoalDefinitions,
     enabled: Boolean(user),
   });
+  const selectedDefinition = definitionsQuery.data?.find(
+    (definition) => definition.id === selectedDefId
+  );
+  const isQuranGoal = mode === "catalog" && selectedDefinition?.tracking_type === "quran";
+  const hasQuranPageRange = quranFromPage !== null || quranToPage !== null;
+  const isInvalidQuranPageRange =
+    hasQuranPageRange &&
+    (quranFromPage === null ||
+      quranToPage === null ||
+      quranFromPage > quranToPage);
+  const quranRangePageCount =
+    isQuranGoal &&
+    quranFromPage !== null &&
+    quranToPage !== null &&
+    quranFromPage <= quranToPage
+      ? quranToPage - quranFromPage + 1
+      : null;
+  const hasValidQuranPageRange = quranRangePageCount !== null;
 
   const addMutation = useMutation({
     mutationFn: rafiqApi.createPersonalGoal,
@@ -37,6 +57,8 @@ export default function PersonalGoalsPage() {
       setSelectedDefId("");
       setCustomName("");
       setTargetValue(1);
+      setQuranFromPage(null);
+      setQuranToPage(null);
       setFeedback({ type: "ok", text: "تمت إضافة هدفك الشخصي الخاص بنجاح." });
     },
     onError: (err) => {
@@ -97,6 +119,11 @@ export default function PersonalGoalsPage() {
                       المستهدف: {g.target_value} {g.goal_definition.default_unit} (
                       {g.frequency === "daily" ? "يومي" : "أسبوعي"})
                     </div>
+                    {g.quran_from_page !== null && g.quran_to_page !== null && (
+                      <div className="mt-1 text-xs font-semibold text-[#0F5E4C]">
+                        صفحات القرآن: {g.quran_from_page}–{g.quran_to_page}
+                      </div>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -122,8 +149,17 @@ export default function PersonalGoalsPage() {
           onSubmit={(e) => {
             e.preventDefault();
             if (mode === "catalog") {
-              if (!selectedDefId) return;
-              addMutation.mutate({ goal_definition_id: selectedDefId, target_value: targetValue });
+              if (!selectedDefId || isInvalidQuranPageRange) return;
+              addMutation.mutate({
+                goal_definition_id: selectedDefId,
+                target_value: quranRangePageCount ?? targetValue,
+                quran_from_page: hasValidQuranPageRange
+                  ? quranFromPage ?? undefined
+                  : undefined,
+                quran_to_page: hasValidQuranPageRange
+                  ? quranToPage ?? undefined
+                  : undefined,
+              });
             } else {
               if (!customName.trim()) return;
               addMutation.mutate({
@@ -152,7 +188,11 @@ export default function PersonalGoalsPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setMode("custom")}
+                onClick={() => {
+                  setMode("custom");
+                  setQuranFromPage(null);
+                  setQuranToPage(null);
+                }}
                 className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
                   mode === "custom" ? "bg-[#0F5E4C] text-white" : "bg-[#F3EFE6] text-[#495854]"
                 }`}
@@ -170,6 +210,8 @@ export default function PersonalGoalsPage() {
                 onChange={(e) => {
                   const val = e.target.value;
                   setSelectedDefId(val);
+                  setQuranFromPage(null);
+                  setQuranToPage(null);
                   const def = definitionsQuery.data?.find((d) => d.id === val);
                   if (def) setTargetValue(def.default_target_value);
                 }}
@@ -182,15 +224,79 @@ export default function PersonalGoalsPage() {
                   </option>
                 ))}
               </select>
-              <input
-                type="number"
-                min={1}
-                max={1000}
-                value={targetValue}
-                onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
-                className="rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] px-3 py-2.5 text-sm"
-                placeholder="الكمية المستهدفة"
-              />
+              {isQuranGoal && (
+                <div className="sm:col-span-3 space-y-2 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] p-3">
+                  <p className="text-xs font-semibold text-[#34423E]">
+                    نطاق صفحات القرآن (اختياري)
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="space-y-1 text-xs text-[#5D6C68]">
+                      <span>من صفحة</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={604}
+                        value={quranFromPage ?? ""}
+                        onChange={(event) =>
+                          setQuranFromPage(
+                            event.target.value === "" ? null : Number(event.target.value)
+                          )
+                        }
+                        className="w-full rounded-xl border border-[#E8E1D3] bg-white px-3 py-2.5 text-sm"
+                      />
+                    </label>
+                    <label className="space-y-1 text-xs text-[#5D6C68]">
+                      <span>إلى صفحة</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={604}
+                        value={quranToPage ?? ""}
+                        onChange={(event) =>
+                          setQuranToPage(
+                            event.target.value === "" ? null : Number(event.target.value)
+                          )
+                        }
+                        className="w-full rounded-xl border border-[#E8E1D3] bg-white px-3 py-2.5 text-sm"
+                      />
+                    </label>
+                  </div>
+                  {isInvalidQuranPageRange ? (
+                    <p role="alert" className="text-xs text-rose-700">
+                      أدخل صفحتي البداية والنهاية، وتأكد أن البداية لا تتجاوز النهاية.
+                    </p>
+                  ) : hasValidQuranPageRange ? (
+                    <p className="text-xs text-[#5D6C68]">
+                      مستهدف الورد: {quranRangePageCount} صفحة.
+                    </p>
+                  ) : (
+                    <label className="block space-y-1 text-xs text-[#5D6C68]">
+                      <span>أو حدد عدد الصفحات المستهدف</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={1000}
+                        value={targetValue}
+                        onChange={(event) =>
+                          setTargetValue(Number(event.target.value) || 1)
+                        }
+                        className="w-full rounded-xl border border-[#E8E1D3] bg-white px-3 py-2.5 text-sm"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+              {!isQuranGoal && (
+                <input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  value={targetValue}
+                  onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
+                  className="rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] px-3 py-2.5 text-sm"
+                  placeholder="الكمية المستهدفة"
+                />
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -222,7 +328,7 @@ export default function PersonalGoalsPage() {
 
           <button
             type="submit"
-            disabled={addMutation.isPending}
+            disabled={addMutation.isPending || (isQuranGoal && isInvalidQuranPageRange)}
             className="rafiq-btn-primary px-6 py-2.5 rounded-xl text-sm font-bold cursor-pointer"
           >
             {addMutation.isPending ? "جاري الإضافة..." : "حفظ الهدف الشخصي"}

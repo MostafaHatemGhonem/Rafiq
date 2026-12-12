@@ -235,6 +235,8 @@ export async function buildUserDayTrackingSnapshot(params: {
     from_ayah: number | null;
     to_surah: string;
     to_ayah: number | null;
+    from_page: number | null;
+    to_page: number | null;
     notes: string;
     is_recorded: boolean;
     updated_at: string | null;
@@ -256,6 +258,8 @@ export async function buildUserDayTrackingSnapshot(params: {
         from_ayah: rec.fromAyah,
         to_surah: rec.toSurah,
         to_ayah: rec.toAyah,
+        from_page: rec.fromPage,
+        to_page: rec.toPage,
         notes: rec.notes,
         is_recorded: rec.status !== "not_recorded",
         updated_at: rec.updatedAt.toISOString(),
@@ -275,6 +279,8 @@ export async function buildUserDayTrackingSnapshot(params: {
         from_ayah: null,
         to_surah: "",
         to_ayah: null,
+        from_page: null,
+        to_page: null,
         notes: "",
         is_recorded: false,
         updated_at: null,
@@ -515,6 +521,8 @@ export async function upsertQuranRecord(params: {
   fromAyah?: number | null;
   toSurah?: string;
   toAyah?: number | null;
+  fromPage?: number | null;
+  toPage?: number | null;
   notes?: string;
   group?: typeof schema.groups.$inferSelect | null;
 }) {
@@ -527,10 +535,28 @@ export async function upsertQuranRecord(params: {
 
   let pages = params.pagesCount;
   let juz = params.juzCount ?? 0;
+  let fromPage = params.fromPage ?? null;
+  let toPage = params.toPage ?? null;
+  if ((fromPage === null) !== (toPage === null)) {
+    throw new AppError("يجب تحديد صفحة البداية والنهاية معًا.", 400);
+  }
+  if (
+    fromPage !== null &&
+    toPage !== null &&
+    (fromPage < 1 || toPage > 604 || fromPage > toPage)
+  ) {
+    throw new AppError("نطاق صفحات القرآن غير صحيح.", 400);
+  }
   if (params.status === "not_performed" || params.status === "not_recorded") {
     pages = 0;
     juz = 0;
-  } else if (juz === 0 && pages > 0) {
+    fromPage = null;
+    toPage = null;
+  } else if (fromPage !== null && toPage !== null) {
+    pages = toPage - fromPage + 1;
+    juz = 0;
+  }
+  if (juz === 0 && pages > 0) {
     juz = Math.round((pages / 20) * 100) / 100;
   }
 
@@ -548,6 +574,8 @@ export async function upsertQuranRecord(params: {
       fromAyah: params.fromAyah ?? null,
       toSurah: (params.toSurah || "").trim(),
       toAyah: params.toAyah ?? null,
+      fromPage,
+      toPage,
       notes: (params.notes || "").trim(),
     })
     .onConflictDoUpdate({
@@ -564,6 +592,8 @@ export async function upsertQuranRecord(params: {
         fromAyah: params.fromAyah ?? null,
         toSurah: (params.toSurah || "").trim(),
         toAyah: params.toAyah ?? null,
+        fromPage,
+        toPage,
         notes: (params.notes || "").trim(),
         updatedAt: new Date(),
       },
@@ -608,6 +638,8 @@ export async function upsertQuranRecord(params: {
     from_ayah: record.fromAyah,
     to_surah: record.toSurah,
     to_ayah: record.toAyah,
+    from_page: record.fromPage,
+    to_page: record.toPage,
     notes: record.notes,
     updated_at: record.updatedAt.toISOString(),
   };

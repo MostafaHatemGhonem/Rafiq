@@ -1,7 +1,7 @@
 import type Dexie from "dexie";
 
 export const OFFLINE_DB_NAME = "RafiqOfflineDB";
-export const CURRENT_OFFLINE_SCHEMA_VERSION = 2;
+export const CURRENT_OFFLINE_SCHEMA_VERSION = 5;
 
 /**
  * Forward-only Dexie schema migration history (Plan §3 & §12).
@@ -40,4 +40,19 @@ export function applyOfflineDatabaseMigrations(db: Dexie): void {
           }
         });
     });
+
+  // v3: Device-local prayer times cache (not synchronized to the server)
+  db.version(3).stores({
+    prayerTimes: "id, date, [date+latitude+longitude+method+school]",
+  });
+
+  // v4: Device-local Quran surah text cache (not synchronized to the server)
+  db.version(4).stores({
+    quranSurahs: "number",
+  });
+
+  // v5: Device-local Quran mushaf pages (not synchronized to the server)
+  db.version(5).stores({
+    quranPages: "number",
+  });
 }

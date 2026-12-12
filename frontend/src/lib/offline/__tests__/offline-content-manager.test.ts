@@ -4,7 +4,7 @@ import path from "node:path";
 import Dexie from "dexie";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  CORE_AZKAR_CONTENT_V1,
+  CORE_AZKAR_CONTENT_V2,
   createSurahAudioDescriptor,
   MemoryContentCacheBackend,
   OfflineContentDownloadManager,
@@ -61,7 +61,7 @@ describe("Offline Data Layer — Phase 5 (Static Content Management, Versioning,
     });
 
     const results = await manager.prefetchAllowedCatalog([
-      CORE_AZKAR_CONTENT_V1,
+      CORE_AZKAR_CONTENT_V2,
       QURAN_INDEX_CONTENT_V1,
     ]);
 
@@ -138,7 +138,7 @@ describe("Offline Data Layer — Phase 5 (Static Content Management, Versioning,
 
     // Case 2: SHA-256 mismatch
     const pinnedAzkar: StaticContentDescriptor = {
-      ...CORE_AZKAR_CONTENT_V1,
+      ...CORE_AZKAR_CONTENT_V2,
       expectedChecksumSha256:
         "0000000000000000000000000000000000000000000000000000000000000000",
     };
@@ -303,11 +303,11 @@ describe("Offline Data Layer — Phase 5 (Static Content Management, Versioning,
 
     // `prefetchAllowedCatalog` skips audio automatically while downloading Azkar JSON
     const prefetched = await manager.prefetchAllowedCatalog([
-      CORE_AZKAR_CONTENT_V1,
+      CORE_AZKAR_CONTENT_V2,
       fatihahAudio,
     ]);
     expect(prefetched).toHaveLength(1);
-    expect(prefetched[0].contentId).toBe(CORE_AZKAR_CONTENT_V1.contentId);
+    expect(prefetched[0].contentId).toBe(CORE_AZKAR_CONTENT_V2.contentId);
 
     // 2. Explicit user-initiated audio download succeeds
     const audioRes = await manager.downloadContent(fatihahAudio, {
@@ -328,7 +328,7 @@ describe("Offline Data Layer — Phase 5 (Static Content Management, Versioning,
     overview = await manager.getStorageOverview();
     expect(overview.downloadedAudioCount).toBe(0);
     expect(overview.downloadedDatasetsCount).toBe(1);
-    expect((await manager.inspectContentStatus(CORE_AZKAR_CONTENT_V1)).isAvailableOffline).toBe(
+    expect((await manager.inspectContentStatus(CORE_AZKAR_CONTENT_V2)).isAvailableOffline).toBe(
       true
     );
 

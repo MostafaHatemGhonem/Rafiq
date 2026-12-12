@@ -18,6 +18,9 @@ export {
   type CachedContentStatus,
   GUEST_USER_ID,
   type HabitLocalEntry,
+  type PrayerTimesRecord,
+  type QuranPageRecord,
+  type QuranSurahRecord,
   type StaticContentKind,
   type SyncMetadataRecord,
   type SyncQueueItem,
@@ -126,7 +129,7 @@ export {
   resolveCacheBucketForKind,
 } from "./content/content-cache-storage";
 export {
-  CORE_AZKAR_CONTENT_V1,
+  CORE_AZKAR_CONTENT_V2,
   createSurahAudioDescriptor,
   DEFAULT_STATIC_CONTENT_CATALOG,
   QURAN_INDEX_CONTENT_V1,

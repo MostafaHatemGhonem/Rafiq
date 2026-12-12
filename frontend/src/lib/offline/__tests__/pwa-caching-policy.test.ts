@@ -72,11 +72,19 @@ describe("Offline Data Layer — Phase 4 (Serwist Caching Strategy, Privacy Isol
     expect(classify("/sw.js")).toBe("default-network-only");
   });
 
-  it("maps Static Content JSON datasets & Web Manifest to StaleWhileRevalidate and Prayer Times API to NetworkFirst", () => {
-    expect(classify("/content/azkar-morning-v1.json")).toBe("static-json-swr");
+  it("uses CacheFirst for immutable versioned content and SWR for unversioned static JSON", () => {
+    expect(classify("/content/azkar-core.v2.json")).toBe(
+      "versioned-content-json-cache-first"
+    );
+    expect(classify("/content/quran-index.v1.json")).toBe(
+      "versioned-content-json-cache-first"
+    );
+    expect(classify("/content/catalog.json")).toBe("static-json-swr");
     expect(classify("/data/quran-metadata-v1.json")).toBe("static-json-swr");
     expect(classify("/manifest.webmanifest")).toBe("static-json-swr");
+  });
 
+  it("uses NetworkFirst for the Prayer Times API", () => {
     expect(
       classify("https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt")
     ).toBe("prayer-times-network-first");

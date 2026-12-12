@@ -8,14 +8,14 @@ import type { StaticContentDescriptor } from "./content.types";
  * - Audio recitations (`createSurahAudioDescriptor`) strictly set `autoDownloadAllowed: false`
  *   so audio is NEVER downloaded without explicit user confirmation (Plan §11).
  */
-export const CORE_AZKAR_CONTENT_V1: StaticContentDescriptor = {
+export const CORE_AZKAR_CONTENT_V2: StaticContentDescriptor = {
   contentId: "azkar-core",
   kind: "azkar_json",
   title: "الأذكار اليومية الأساسية (الصباح، المساء، بعد الصلاة، النوم)",
-  version: 1,
-  url: "/content/azkar-core.v1.json",
-  estimatedSizeBytes: 5_000,
-  expectedItemCount: 8,
+  version: 2,
+  url: "/content/azkar-core.v2.json",
+  estimatedSizeBytes: 75_000,
+  expectedItemCount: 75,
   autoDownloadAllowed: true,
 };
 
@@ -32,7 +32,7 @@ export const QURAN_INDEX_CONTENT_V1: StaticContentDescriptor = {
 };
 
 export const DEFAULT_STATIC_CONTENT_CATALOG: readonly StaticContentDescriptor[] = [
-  CORE_AZKAR_CONTENT_V1,
+  CORE_AZKAR_CONTENT_V2,
   QURAN_INDEX_CONTENT_V1,
 ] as const;
 

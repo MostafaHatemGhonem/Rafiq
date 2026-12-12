@@ -156,6 +156,8 @@ export const groupGoals = pgTable(
       .references(() => goalDefinitions.id, { onDelete: "restrict" }),
     customTitle: varchar("custom_title", { length: 140 }).notNull().default(""),
     targetValue: integer("target_value").notNull().default(1),
+    quranFromPage: integer("quran_from_page"),
+    quranToPage: integer("quran_to_page"),
     frequency: varchar("frequency", { length: 16 }).notNull().default("daily"), // 'daily' | 'weekly'
     isMandatory: boolean("is_mandatory").notNull().default(true),
     isActive: boolean("is_active").notNull().default(true),
@@ -171,6 +173,10 @@ export const groupGoals = pgTable(
     uniqueIndex("uq_rafiq_active_group_goal_def")
       .on(table.groupId, table.goalDefinitionId)
       .where(sql`${table.isActive} = true`),
+    check(
+      "chk_rafiq_group_goal_quran_page_range",
+      sql`(${table.quranFromPage} is null and ${table.quranToPage} is null) or (${table.quranFromPage} is not null and ${table.quranToPage} is not null and ${table.quranFromPage} between 1 and 604 and ${table.quranToPage} between 1 and 604 and ${table.quranFromPage} <= ${table.quranToPage})`
+    ),
   ]
 );
 
@@ -186,6 +192,8 @@ export const personalGoals = pgTable(
       .references(() => goalDefinitions.id, { onDelete: "restrict" }),
     customTitle: varchar("custom_title", { length: 140 }).notNull().default(""),
     targetValue: integer("target_value").notNull().default(1),
+    quranFromPage: integer("quran_from_page"),
+    quranToPage: integer("quran_to_page"),
     frequency: varchar("frequency", { length: 16 }).notNull().default("daily"),
     isActive: boolean("is_active").notNull().default(true),
     effectiveFrom: date("effective_from").notNull(),
@@ -197,6 +205,10 @@ export const personalGoals = pgTable(
     uniqueIndex("uq_rafiq_active_personal_goal_def")
       .on(table.userId, table.goalDefinitionId)
       .where(sql`${table.isActive} = true`),
+    check(
+      "chk_rafiq_personal_goal_quran_page_range",
+      sql`(${table.quranFromPage} is null and ${table.quranToPage} is null) or (${table.quranFromPage} is not null and ${table.quranToPage} is not null and ${table.quranFromPage} between 1 and 604 and ${table.quranToPage} between 1 and 604 and ${table.quranFromPage} <= ${table.quranToPage})`
+    ),
   ]
 );
 
@@ -243,6 +255,8 @@ export const quranRecords = pgTable(
     fromAyah: integer("from_ayah"),
     toSurah: varchar("to_surah", { length: 64 }).notNull().default(""),
     toAyah: integer("to_ayah"),
+    fromPage: integer("from_page"),
+    toPage: integer("to_page"),
     notes: varchar("notes", { length: 255 }).notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -250,6 +264,10 @@ export const quranRecords = pgTable(
   (table) => [
     uniqueIndex("uq_rafiq_quran_user_date_type").on(table.userId, table.date, table.recordType),
     index("idx_rafiq_quran_user_date").on(table.userId, table.date),
+    check(
+      "chk_rafiq_quran_record_page_range",
+      sql`(${table.fromPage} is null and ${table.toPage} is null) or (${table.fromPage} is not null and ${table.toPage} is not null and ${table.fromPage} between 1 and 604 and ${table.toPage} between 1 and 604 and ${table.fromPage} <= ${table.toPage})`
+    ),
   ]
 );
 

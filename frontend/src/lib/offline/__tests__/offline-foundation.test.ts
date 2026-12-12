@@ -36,7 +36,7 @@ afterEach(async () => {
 });
 
 describe("Offline Data Layer — Phase 1 (Database, Migrations, User Scope) & Phase 2 (Repositories)", () => {
-  it("migrates a v1 IndexedDB store cleanly to v2 without losing existing user data", async () => {
+  it("migrates a v1 IndexedDB store to the current schema without losing user data", async () => {
     const dbName = `MigrationTest_${Date.now()}`;
     const legacyV1 = new Dexie(dbName);
     legacyV1.version(1).stores({
@@ -57,12 +57,15 @@ describe("Offline Data Layer — Phase 1 (Database, Migrations, User Scope) & Ph
     });
     legacyV1.close();
 
-    // Open with v2 RafiqOfflineDatabase
+    // Open with the current RafiqOfflineDatabase schema
     const upgraded = new RafiqOfflineDatabase(dbName);
     activeDbs.push(upgraded);
     await upgraded.open();
 
     expect(upgraded.verno).toBe(CURRENT_OFFLINE_SCHEMA_VERSION);
+    expect(upgraded.tables.map((table) => table.name)).toEqual(
+      expect.arrayContaining(["quranSurahs", "quranPages"])
+    );
     const repo = new UserDataRepository("user-1", upgraded);
     const migrated = await repo.getRecord<{ surah: number; ayah: number }>("quran-progress");
     expect(migrated).toBeDefined();

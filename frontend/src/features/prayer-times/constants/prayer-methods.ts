@@ -1,0 +1,2 @@
+export const DEFAULT_PRAYER_CALCULATION_METHOD = 3;
+export const DEFAULT_ASR_SCHOOL = 0;

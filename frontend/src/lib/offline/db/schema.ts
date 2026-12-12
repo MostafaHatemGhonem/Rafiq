@@ -5,6 +5,11 @@ import type {
   SyncOperation,
   SyncQueueStatus,
 } from "../sync/sync.types";
+import type { PrayerTimesRecord } from "../../../features/prayer-times/types/prayer-times.types";
+import type {
+  QuranPageRecord,
+  QuranSurahRecord,
+} from "../../../features/quran/types/quran.types";
 
 /**
  * Reserved scope identifier for unauthenticated Guest usage (Plan §8).
@@ -96,3 +101,12 @@ export interface HabitLocalEntry {
   serverRevision: number | null;
   syncState: LocalSyncState;
 }
+
+/** Device-local derived prayer times; this record is never part of the sync outbox. */
+export type { PrayerTimesRecord };
+
+/** Quran text opened by the user; kept on this device and never synchronized. */
+export type { QuranSurahRecord };
+
+/** Quran mushaf pages opened by the user; kept on this device and never synchronized. */
+export type { QuranPageRecord };

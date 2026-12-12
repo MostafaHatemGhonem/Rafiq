@@ -19,7 +19,29 @@ const quranSchema = z.object({
   from_ayah: z.number().int().min(1).max(286).nullable().optional(),
   to_surah: z.string().max(64).optional().default(""),
   to_ayah: z.number().int().min(1).max(286).nullable().optional(),
+  from_page: z.number().int().min(1).max(604).nullable().optional(),
+  to_page: z.number().int().min(1).max(604).nullable().optional(),
   notes: z.string().max(255).optional().default(""),
+}).superRefine((data, context) => {
+  const fromPage = data.from_page ?? null;
+  const toPage = data.to_page ?? null;
+  if ((fromPage === null) !== (toPage === null)) {
+    context.addIssue({
+      code: "custom",
+      message: "يجب تحديد صفحة البداية والنهاية معًا.",
+      path: [fromPage !== null ? "to_page" : "from_page"],
+    });
+  } else if (
+    fromPage !== null &&
+    toPage !== null &&
+    fromPage > toPage
+  ) {
+    context.addIssue({
+      code: "custom",
+      message: "صفحة البداية يجب أن تسبق صفحة النهاية.",
+      path: ["to_page"],
+    });
+  }
 });
 
 export async function POST(request: Request) {
@@ -43,6 +65,8 @@ export async function POST(request: Request) {
       fromAyah: data.from_ayah,
       toSurah: data.to_surah,
       toAyah: data.to_ayah,
+      fromPage: data.from_page,
+      toPage: data.to_page,
       notes: data.notes,
       group,
     });

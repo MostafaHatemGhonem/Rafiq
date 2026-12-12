@@ -8,6 +8,7 @@ import {
   Award,
   Bell,
   BookMarked,
+  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   Download,
@@ -15,6 +16,7 @@ import {
   MoonStar,
   Settings,
   Sparkles,
+  Sun,
   Target,
   Users,
 } from "lucide-react";
@@ -27,6 +29,8 @@ import { rafiqApi } from "@/lib/api";
 const NAV_ITEMS = [
   { href: "/", label: "يومي", icon: CheckCircle2 },
   { href: "/daily-review", label: "المراجعة", icon: ClipboardCheck },
+  { href: "/prayer-times", label: "المواقيت", icon: Sun },
+  { href: "/quran", label: "القرآن", icon: BookOpen },
   { href: "/groups", label: "المجموعات", icon: Users },
   { href: "/goals", label: "الأهداف", icon: Target },
   { href: "/points", label: "الإنجازات", icon: Award },
@@ -37,6 +41,8 @@ const NAV_ITEMS = [
 
 const MOBILE_NAV = [
   { href: "/", label: "يومي", icon: CheckCircle2 },
+  { href: "/prayer-times", label: "المواقيت", icon: Sun },
+  { href: "/quran", label: "القرآن", icon: BookOpen },
   { href: "/daily-review", label: "المراجعة", icon: ClipboardCheck },
   { href: "/groups", label: "المجموعات", icon: Users },
   { href: "/points", label: "الإنجازات", icon: Award },
@@ -258,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Bottom Navigation Bar */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 w-full z-30 bg-white/95 backdrop-blur border-t border-[#E8E1D3] pb-safe">
-        <div className="grid grid-cols-5 px-1 pt-1.5">
+        <div className="grid grid-cols-7 px-1 pt-1.5">
           {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             const active =
