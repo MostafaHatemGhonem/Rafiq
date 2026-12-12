@@ -1,75 +1,35 @@
-# Rafiq Frontend — Next.js 15 RTL PWA
+# Rafiq Full-Stack App — Next.js 15 + Drizzle ORM + Neon PostgreSQL + PWA
 
-الواجهة الأمامية لمنصة **رفيق** مبنية بـ **Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + TanStack Query**، مصممة باللغة العربية (`dir="rtl"`) ومهيأة بالكامل للتثبيت كتطبيق هاتف (**PWA**).
-
----
-
-## الشاشات الرئيسية (`src/app/`)
-
-| المسار | الوصف |
-| --- | --- |
-| `/` | شاشة **يومي**: التذكير الإيماني الموثّق، الصلوات الخمس، الورد القرآني، الأذكار، قائمة الأهداف اليومية، ومهلة الـ 12 ساعة. |
-| `/daily-review` | **المراجعة اليومية الخاصة**: فصل المكتمل عن غير المسجل عن المصرح بعدم أدائه مع خاطرة محاسبة شخصية. |
-| `/groups` و `/groups/[id]` | **المجموعات الخاصة**: إنشاء/انضمام برمز دعوة، لوحة إنجاز جماعية محمية بالخصوصية، الأهداف المشتركة (للمدير)، ولوحة الترتيب الاختيارية. |
-| `/goals` | إدارة الأهداف الشخصية الخاصة بالمستخدم. |
-| `/points` | رصيد النقاط والشارات التحفيزية وسجل الحركات والإحصائيات الشخصية التفصيلية. |
-| `/reminders` | تصفح التذكيرات الإيمانية الموثّقة حسب الموضوع والنوع. |
-| `/notifications` | صندوق الإشعارات وتخصيص تفضيلات التنبيهات. |
-| `/settings` | إعدادات الملف الشخصي، إظهار/إخفاء المشاركة في الترتيب، تغيير كلمة المرور، وتثبيت التطبيق. |
-| `/login` و `/register` | تسجيل الدخول وإنشاء حساب جديد. |
+التطبيق المتكامل لمنصة **رفيق** (الواجهة الأمامية + الـ Backend API + قاعدة البيانات) في مشروع واحد:
+- **Frontend**: Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 (`RTL`) + TanStack Query + PWA (`manifest.ts` + `sw.js`).
+- **Backend API**: Route Handlers تحت `src/app/api/v1/` مع وحدات مجال معزولة (`src/server/modules/`).
+- **Database**: **Neon PostgreSQL** عبر `@neondatabase/serverless` و **Drizzle ORM** (`src/server/db/schema.ts`).
+- **Auth**: مصادقة JWT (`jose` + `bcryptjs`) مع تدوير وإبطال الرموز عند الخروج.
 
 ---
 
-## التشغيل المحلي (Local Setup)
+## التشغيل المحلي
 
-### 1. تثبيت الحزم
 ```powershell
 cd frontend
 bun install
-# أو باستخدام npm:
-# npm install
+bun run db:push   # تطبيق جداول Drizzle على Neon PostgreSQL
+bun run db:seed   # تغذية الأهداف القياسية والشارات والتذكيرات الموثقة
+bun run dev       # تشغيل الواجهة والـ API معًا على http://localhost:3000
 ```
 
-### 2. إعداد رابط الـ API (اختياري للتطوير المحلي)
-افتراضيًا تتصل الواجهة بـ `http://127.0.0.1:8000/api/v1`.
-لتخصيص الرابط (أو الربط بخادم Render أثناء التطوير)، انسخ `.env.local.example` إلى `.env.local` وضع:
-```env
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1
-```
-
-### 3. تشغيل خادم التطوير
-تأكد من تشغيل الـ Backend أولًا على المنفذ `8000`، ثم شغّل:
+### التحقق من البناء (Production Build)
 ```powershell
-bun run dev
-# أو: npm run dev
-```
-افتح المتصفح على `http://localhost:3000`.
-
-### 4. بناء نسخة الإنتاج للتحقق
-```powershell
+bunx tsc --noEmit
 bun run build
 bun run start
 ```
 
 ---
 
-## التثبيت كتطبيق (PWA)
-
-تضم الواجهة:
-- ملف تعريف التطبيق: `src/app/manifest.ts` (`/manifest.webmanifest`)
-- عامل الخدمة: `public/sw.js`
-- أيقونات التطبيق: `public/icons/icon-192.svg` و `public/icons/icon-512.svg`
-
-عند فتح الموقع على **HTTPS** (بعد رفعه على Vercel) أو على `localhost`:
-- **Android / Chrome / Edge**: اضغط زر **«تثبيت رفيق كتطبيق»** داخل التطبيق أو من شريط المتصفح.
-- **iPhone / Safari**: اضغط زر المشاركة (**Share**) ← **إضافة إلى الشاشة الرئيسية (Add to Home Screen)**.
-
----
-
-## النشر على Vercel
-
-1. استورد مستودع GitHub في **Vercel**.
-2. حدد **Root Directory** على: `frontend`.
-3. أضف متغير البيئة:
-   - `NEXT_PUBLIC_API_URL` = `https://<your-render-backend>.onrender.com/api/v1`
-4. اضغط **Deploy**، ثم أضف رابط Vercel الناتج إلى `CORS_ALLOWED_ORIGINS` في **Render**.
+## متغيرات البيئة المطلوبة على Vercel
+انسخ مرجع [.env.local.example](.env.local.example):
+- `DATABASE_URL` (رابط Neon Pooled لتشغيل التطبيق)
+- `DATABASE_URL_UNPOOLED` (اختياري للترحيلات عبر `drizzle-kit push`)
+- `JWT_SECRET` (مفتاح توقيع JWT سري وقوي)
+- `DEFAULT_TIMEZONE` (`Africa/Cairo` كاحتياطي للمستخدم المنفرد؛ المجموعات تحدد منطقتها الزمنية بنفسها)
