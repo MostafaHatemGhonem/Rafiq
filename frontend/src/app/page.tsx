@@ -217,12 +217,12 @@ export default function TodayDashboardPage() {
         )}
 
         {/* Date & 12-Hour Grace Period Header */}
-        <section className="rafiq-card p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <section className="rafiq-card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setSelectedDate("")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                 !selectedDate || selectedDate === snapshot?.window.local_today
                   ? "bg-[#0F5E4C] text-white"
                   : "bg-[#F3EFE6] text-[#495854]"
@@ -234,7 +234,7 @@ export default function TodayDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSelectedDate(yesterdayStr)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                   selectedDate === yesterdayStr
                     ? "bg-[#0F5E4C] text-white"
                     : "bg-[#F3EFE6] text-[#495854]"
@@ -243,7 +243,7 @@ export default function TodayDashboardPage() {
                 أمس (مهلة 12 ساعة)
               </button>
             )}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center flex-1 sm:flex-initial min-w-[140px]">
               <Calendar className="w-3.5 h-3.5 text-[#5D6C68] absolute right-2.5 pointer-events-none" />
               <input
                 type="date"
@@ -251,27 +251,29 @@ export default function TodayDashboardPage() {
                 value={effectiveDate}
                 max={snapshot?.window.local_today}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="pr-8 pl-2.5 py-1.5 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] text-xs font-semibold text-[#1A2623]"
+                className="w-full sm:w-auto pr-8 pl-2.5 py-1.5 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] text-xs font-semibold text-[#1A2623]"
               />
             </div>
           </div>
 
           {snapshot && (
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {snapshot.window.is_read_only ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold">
-                  <Lock className="w-3.5 h-3.5" />
-                  للقراءة فقط — انتهت مهلة الـ 12 ساعة
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold max-w-full">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">للقراءة فقط — انتهت مهلة الـ 12 ساعة</span>
                 </span>
               ) : snapshot.window.is_within_grace_period ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F8F0DC] text-[#8A6518] font-bold">
-                  <Clock className="w-3.5 h-3.5" />
-                  مهلة السماح مفتوحة ({formatRemainingHours(snapshot.window.remaining_grace_seconds)})
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F8F0DC] text-[#8A6518] font-bold max-w-full">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    مهلة السماح مفتوحة ({formatRemainingHours(snapshot.window.remaining_grace_seconds)})
+                  </span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F3EF] text-[#0F5E4C] font-semibold">
-                  <Clock className="w-3.5 h-3.5" />
-                  التوقيت: {snapshot.window.timezone}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F3EF] text-[#0F5E4C] font-semibold max-w-full">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">التوقيت: {snapshot.window.timezone}</span>
                 </span>
               )}
             </div>
@@ -321,24 +323,24 @@ export default function TodayDashboardPage() {
                     key={entry.prayer}
                     className="p-3.5 rounded-2xl border border-[#E8E1D3] bg-[#FAF8F4]/70 space-y-2.5"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-base text-[#1A2623]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+                        <span className="font-bold text-sm sm:text-base text-[#1A2623]">
                           صلاة {entry.prayer_display}
                         </span>
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#E8E1D3] text-[#5D6C68]">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#E8E1D3] text-[#5D6C68] shrink-0">
                           {entry.status_display}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full sm:w-auto">
                         {PRAYER_STATUS_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}
                             type="button"
                             disabled={isReadOnly || prayerMutation.isPending}
                             onClick={() => handlePrayerUpdate(entry, { status: opt.value })}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
+                            className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer disabled:opacity-50 text-center ${
                               entry.status === opt.value
                                 ? opt.activeClass
                                 : "bg-white text-[#495854] border-[#E8E1D3] hover:border-[#0F5E4C]"
@@ -581,13 +583,13 @@ export default function TodayDashboardPage() {
                 return (
                   <div
                     key={`${goal.scope}-${goal.id}`}
-                    className="p-3.5 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] flex items-center justify-between gap-3"
+                    className="p-3.5 rounded-xl border border-[#E8E1D3] bg-[#FAF8F4] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#1A2623]">{goal.title}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-sm text-[#1A2623] break-words">{goal.title}</span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                             goal.scope === "group"
                               ? "bg-[#E7F3EF] text-[#0F5E4C]"
                               : "bg-[#F8F0DC] text-[#8A6518]"

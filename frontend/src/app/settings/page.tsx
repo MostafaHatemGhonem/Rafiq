@@ -176,15 +176,15 @@ export default function SettingsPage() {
             </span>
           </label>
 
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-[11px] text-[#5D6C68] inline-flex items-center gap-1">
-              <ShieldCheck className="w-4 h-4 text-[#0F5E4C]" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <span className="text-[11px] text-[#5D6C68] inline-flex items-center gap-1 min-w-0 break-all">
+              <ShieldCheck className="w-4 h-4 text-[#0F5E4C] shrink-0" />
               {user?.email}
             </span>
             <button
               type="submit"
               disabled={saving}
-              className="rafiq-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto rafiq-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               {saving ? "جاري الحفظ..." : "حفظ التعديلات"}

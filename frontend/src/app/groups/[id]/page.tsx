@@ -134,23 +134,25 @@ export default function GroupDetailPage() {
     <AppShell>
       <div className="space-y-5">
         {group && (
-          <div className="rafiq-card p-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-extrabold text-[#1A2623]">{group.name}</h1>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F3EF] text-[#0F5E4C]">
+          <div className="rafiq-card p-4 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-extrabold text-[#1A2623] break-words">
+                  {group.name}
+                </h1>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F3EF] text-[#0F5E4C] shrink-0">
                   {group.timezone}
                 </span>
               </div>
               {group.description && (
-                <p className="text-xs text-[#5D6C68] mt-1">{group.description}</p>
+                <p className="text-xs text-[#5D6C68] mt-1 break-words">{group.description}</p>
               )}
             </div>
 
             {group.invite_code && (
-              <div className="flex items-center gap-2 bg-[#FAF8F4] border border-[#E8E1D3] rounded-xl px-3 py-2">
-                <span className="text-xs text-[#5D6C68]">رمز الدعوة:</span>
-                <code className="font-mono font-bold text-sm text-[#0F5E4C]">
+              <div className="flex items-center justify-between sm:justify-start gap-2 bg-[#FAF8F4] border border-[#E8E1D3] rounded-xl px-3 py-2 w-full sm:w-auto">
+                <span className="text-xs text-[#5D6C68] shrink-0">رمز الدعوة:</span>
+                <code className="font-mono font-bold text-sm text-[#0F5E4C] truncate">
                   {group.invite_code}
                 </code>
                 <button
@@ -160,7 +162,7 @@ export default function GroupDetailPage() {
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1800);
                   }}
-                  className="p-1 text-[#0F5E4C] hover:bg-[#E7F3EF] rounded-lg cursor-pointer"
+                  className="p-1 text-[#0F5E4C] hover:bg-[#E7F3EF] rounded-lg cursor-pointer shrink-0"
                   title="نسخ الرمز"
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -183,12 +185,12 @@ export default function GroupDetailPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
           {(
             [
-              ["dashboard", "مؤشرات الإنجاز الجماعية"],
+              ["dashboard", "مؤشرات الإنجاز"],
               ["goals", "الأهداف المشتركة"],
-              ["leaderboard", "لوحة الترتيب الاختيارية"],
+              ["leaderboard", "لوحة الترتيب"],
               ["members", "الأعضاء والإعدادات"],
             ] as const
           ).map(([key, label]) => (
@@ -196,7 +198,7 @@ export default function GroupDetailPage() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition-colors text-center ${
                 tab === key
                   ? "bg-[#0F5E4C] text-white"
                   : "bg-white border border-[#E8E1D3] text-[#495854] hover:border-[#0F5E4C]"

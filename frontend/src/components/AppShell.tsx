@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const unreadCount = notifData?.unread_count ?? 0;
 
   return (
-    <div className="min-h-dvh flex flex-col md:flex-row bg-[#FAF8F4]">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip flex flex-col md:flex-row bg-[#FAF8F4]">
       {/* Desktop Sidebar (RTL Right Side) */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:right-0 bg-white border-l border-[#E8E1D3] z-30">
         <div className="p-5 border-b border-[#E8E1D3] flex items-center gap-3">
@@ -167,24 +167,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col md:pr-64 min-h-dvh">
+      <div className="flex-1 min-w-0 w-full flex flex-col md:pr-64 min-h-dvh">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 bg-[#FAF8F4]/90 backdrop-blur border-b border-[#E8E1D3] px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 md:hidden">
-            <div className="w-8 h-8 rounded-lg bg-[#0F5E4C] text-[#F5ECD7] flex items-center justify-center">
+        <header className="sticky top-0 z-20 w-full bg-[#FAF8F4]/95 backdrop-blur border-b border-[#E8E1D3] px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 shrink-0 md:hidden">
+            <div className="w-8 h-8 rounded-lg bg-[#0F5E4C] text-[#F5ECD7] flex items-center justify-center shrink-0">
               <MoonStar className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-[#0F5E4C]">رفيق</span>
+            <span className="font-extrabold text-sm sm:text-base text-[#0F5E4C]">رفيق</span>
           </div>
 
           {/* Active Group Selector (determines Group Timezone context) */}
-          <div className="flex items-center gap-2 flex-1 md:flex-initial">
+          <div className="flex items-center gap-2 flex-1 min-w-0 md:flex-initial">
             {groups.length > 0 ? (
               <select
                 aria-label="المجموعة النشطة"
                 value={activeGroupId ?? ""}
                 onChange={(e) => setActiveGroupId(e.target.value || null)}
-                className="text-xs sm:text-sm font-semibold bg-white border border-[#E8E1D3] rounded-xl px-3 py-1.5 text-[#1A2623] focus:outline-none focus:border-[#0F5E4C] max-w-[220px] truncate"
+                className="w-full max-w-[175px] sm:max-w-[260px] min-w-0 text-xs sm:text-sm font-semibold bg-white border border-[#E8E1D3] rounded-xl px-2.5 sm:px-3 py-1.5 text-[#1A2623] focus:outline-none focus:border-[#0F5E4C] truncate"
               >
                 {groups.map((g) => (
                   <option key={g.id} value={g.id}>
@@ -195,27 +195,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ) : (
               <Link
                 href="/groups"
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#E7F3EF] text-[#0F5E4C] flex items-center gap-1.5"
+                className="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#E7F3EF] text-[#0F5E4C] inline-flex items-center gap-1.5 truncate max-w-full"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                أنشئ أو انضم لمجموعة
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">أنشئ أو انضم لمجموعة</span>
               </Link>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {canInstall && (
               <button
                 onClick={promptInstall}
-                className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#F8F0DC] text-[#8A6518]"
+                className="md:hidden flex items-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-bold bg-[#F8F0DC] text-[#8A6518] shrink-0"
               >
-                <Download className="w-3.5 h-3.5" />
-                تثبيت
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>تثبيت</span>
               </button>
             )}
             <Link
               href="/notifications"
-              className="relative p-2 rounded-xl bg-white border border-[#E8E1D3] text-[#1A2623] hover:border-[#0F5E4C]"
+              className="relative p-2 rounded-xl bg-white border border-[#E8E1D3] text-[#1A2623] hover:border-[#0F5E4C] shrink-0"
               aria-label="الإشعارات"
             >
               <Bell className="w-4 h-4" />
@@ -229,14 +229,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-5 pb-24 md:pb-10">
+        <main className="flex-1 w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24 md:pb-10">
           {children}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E8E1D3] pb-safe">
-        <div className="grid grid-cols-5 px-2 pt-2">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 w-full z-30 bg-white/95 backdrop-blur border-t border-[#E8E1D3] pb-safe">
+        <div className="grid grid-cols-5 px-1 pt-1.5">
           {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             const active =
@@ -245,12 +245,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center gap-1 py-1 rounded-lg text-[11px] font-semibold ${
+                className={`flex flex-col items-center justify-center gap-0.5 py-1 min-w-0 rounded-lg text-[10px] sm:text-[11px] font-semibold ${
                   active ? "text-[#0F5E4C]" : "text-[#5D6C68]"
                 }`}
               >
-                <Icon className={`w-5 h-5 ${active ? "stroke-[2.4]" : ""}`} />
-                <span>{item.label}</span>
+                <Icon className={`w-5 h-5 shrink-0 ${active ? "stroke-[2.4]" : ""}`} />
+                <span className="truncate max-w-full px-0.5">{item.label}</span>
               </Link>
             );
           })}
