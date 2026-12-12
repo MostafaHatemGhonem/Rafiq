@@ -45,10 +45,13 @@ describe("prayer city search", () => {
       longitude: 31.0982562,
       label: "بني سويف, مصر",
     });
-    const requestedUrl = new URL(String(fetchMock.mock.calls[0][0]));
-    expect(requestedUrl.hostname).toBe("photon.komoot.io");
+    const requestedUrl = new URL(
+      String(fetchMock.mock.calls[0][0]),
+      "https://app-rafiq.vercel.app"
+    );
+    expect(requestedUrl.pathname).toBe("/api/v1/city-search");
     expect(requestedUrl.searchParams.get("q")).toBe("بني سويف");
-    expect(requestedUrl.searchParams.has("lang")).toBe(false);
+    expect(requestedUrl.searchParams.has("limit")).toBe(false);
   });
 
   it("saves the selected city locally and can clear it", () => {
@@ -72,6 +75,19 @@ describe("prayer city search", () => {
     expect(getSavedManualPrayerLocation()).toEqual(selected);
     clearManualPrayerLocation();
     expect(getSavedManualPrayerLocation()).toBeNull();
+  });
+
+  it("reports a provider timeout distinctly", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ detail: "timeout" }), { status: 504 })
+      )
+    );
+
+    await expect(searchPrayerTimesCities("Cairo timeout")).rejects.toMatchObject({
+      code: "TIMEOUT",
+    });
   });
 
   it("surfaces invalid saved location data instead of silently ignoring it", () => {

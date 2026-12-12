@@ -1,10 +1,10 @@
 import { z } from "zod";
+import { ApiError, apiRequest } from "@/lib/api";
 import type {
   PrayerCitySearchResult,
   SelectedPrayerLocation,
 } from "../types/prayer-times.types";
 
-const PHOTON_SEARCH_URL = "https://photon.komoot.io/api/";
 const LOCATION_STORAGE_KEY = "rafiq.prayer-times.manual-location.v1";
 const SEARCH_CACHE_TTL_MS = 24 * 60 * 60 * 1_000;
 const MIN_SEARCH_INTERVAL_MS = 1_000;
@@ -41,6 +41,8 @@ export type CitySearchErrorCode =
   | "INVALID_QUERY"
   | "NETWORK_ERROR"
   | "HTTP_ERROR"
+  | "AUTH_ERROR"
+  | "TIMEOUT"
   | "INVALID_RESPONSE"
   | "STORAGE_ERROR";
 
@@ -124,38 +126,35 @@ async function requestCitySearch(
   const cached = searchCache.get(normalizedQuery);
   if (cached && cached.expiresAt > Date.now()) return cached.results;
 
-  const params = new URLSearchParams({
-    q: query,
-    limit: "5",
-  });
-
-  let response: Response;
+  const params = new URLSearchParams({ q: query });
+  let payload: unknown;
   try {
-    response = await fetch(`${PHOTON_SEARCH_URL}?${params.toString()}`, {
+    payload = await apiRequest<unknown>(`/city-search/?${params.toString()}`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
   } catch (cause) {
+    if (cause instanceof ApiError && cause.status === 401) {
+      throw new CitySearchError(
+        "AUTH_ERROR",
+        "Sign in again before searching for a city.",
+        cause
+      );
+    }
+    if (cause instanceof ApiError && cause.status === 504) {
+      throw new CitySearchError(
+        "TIMEOUT",
+        "The city search service timed out.",
+        cause
+      );
+    }
     throw new CitySearchError(
-      "NETWORK_ERROR",
-      "Could not connect to the city search service.",
-      cause
-    );
-  }
-  if (!response.ok) {
-    throw new CitySearchError(
-      "HTTP_ERROR",
-      `The city search service returned HTTP ${response.status}.`
-    );
-  }
-
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch (cause) {
-    throw new CitySearchError(
-      "INVALID_RESPONSE",
-      "The city search service returned invalid JSON.",
+      cause instanceof ApiError && cause.status > 0
+        ? "HTTP_ERROR"
+        : "NETWORK_ERROR",
+      cause instanceof Error
+        ? cause.message
+        : "Could not connect to the city search service.",
       cause
     );
   }

@@ -24,6 +24,10 @@ function getErrorMessage(error: unknown): string {
     case "HTTP_ERROR":
     case "INVALID_RESPONSE":
       return "خدمة البحث عن المدن غير متاحة حالياً.";
+    case "AUTH_ERROR":
+      return "انتهت جلسة الدخول. سجّل الدخول مجدداً ثم أعد البحث.";
+    case "TIMEOUT":
+      return "تأخر رد خدمة البحث عن المدن. حاول مرة أخرى.";
     case "STORAGE_ERROR":
       return "تعذر حفظ الموقع على هذا الجهاز. تحقق من مساحة التخزين وإعدادات الخصوصية.";
   }
@@ -152,8 +156,8 @@ export function CitySearch({
 
       <div className="border-t border-[#EEE8DC] pt-3 text-[11px] leading-relaxed text-[#74817C]">
         <p>
-          يُرسل نص البحث إلى خدمة Photon للعثور على الإحداثيات، ويُحفظ اختيارك
-          على هذا الجهاز فقط.
+          يُرسل نص البحث إلى خدمة Photon عبر خادم رفيق للعثور على الإحداثيات،
+          ويُحفظ اختيارك على هذا الجهاز فقط.
         </p>
         <p className="mt-1">
           بيانات الخرائط ©{" "}
