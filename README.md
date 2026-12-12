@@ -2,44 +2,60 @@
 
 > **«نتعاون على الطاعة، ونذكر بعضنا بالآخرة، ونساعد بعضنا على الاستمرار»**
 
-**رفيق** هو تطبيق ويب متكامل وقابل للتثبيت كتطبيق هاتف (**PWA**) مبني بالكامل بـ **Next.js 15 Full-Stack (App Router + TypeScript + Tailwind CSS RTL + Drizzle ORM + Neon PostgreSQL)**، مما يتيح نشره بالكامل على **Vercel + Neon** بدون أي خادم منفصل وبدون تأخير استيقاظ.
+**رفيق** هو تطبيق ويب متجاوب وقابل للتثبيت كتطبيق هاتف (**PWA**) يساعد الأفراد ومجموعات الأصدقاء على المحافظة على العبادات والطاعات اليومية (الصلوات الخمس، الورد القرآني، الأذكار، الأهداف المشتركة والشخصية، والمراجعة اليومية بمهلة 12 ساعة) مع التزام صارم بالخصوصية (**Privacy by Design**).
+
+التطبيق مبني بالكامل بمعمارية **Next.js 15 Full-Stack (App Router + TypeScript + Tailwind CSS RTL + Drizzle ORM + Neon PostgreSQL)** ليعمل بنشر واحد سريع على **Vercel + Neon** بدون خادم منفصل أو تأخير استيقاظ.
 
 ---
 
-## هيكل المشروع
+## 📚 فهرس التوثيق الشامل (Documentation Hub)
 
-| المجلد / الملف | الوصف |
-| --- | --- |
-| `frontend/` | التطبيق المتكامل (**Next.js 15 Frontend PWA + Backend API Route Handlers `/api/v1/*` + Drizzle ORM**) — راجع [frontend/README.md](frontend/README.md) |
-| `docs/` | تصميم قاعدة البيانات التفصيلي ومرجع الواجهات: [Database Design](docs/Database_Design_v1.0.md) • [API Reference](docs/API_Reference_v1.0.md) |
-| `backend/` | *(نسخة Django المرجعية السابقة — محفوظة مؤقتًا كمرجع ويمكن حذفها متى شئت)* |
+### أولًا: توثيق المستخدمين ومديري المجموعات
+- 📖 **[دليل المستخدم ومدير المجموعة الشامل (`docs/User_Guide.md`)](docs/User_Guide.md)**
+  - طريقة تثبيت التطبيق على الهاتف (Android / iPhone / Desktop)، تسجيل الصلوات والقرآن والأذكار، المراجعة اليومية ومهلة الـ 12 ساعة، إدارة المجموعات والأهداف المشتركة، التحكم في الخصوصية ولوحة الترتيب، والأسئلة الشائعة.
+
+### ثانيًا: توثيق المطورين والتشغيل
+- 🏗️ **[دليل المطورين ومعمارية النظام (`docs/Developer_Guide.md`)](docs/Developer_Guide.md)**
+  - مخطط المعمارية، التقنيات المعتمدة، خريطة ملفات المشروع، القواعد الجوهرية للنظام (Domain Invariants)، وخطوات إضافة ميزة جديدة.
+- 🗄️ **[تصميم قاعدة البيانات ومخطط ERD (`docs/Database_Design.md`)](docs/Database_Design.md)**
+  - توصيف الجداول الـ 19 (`rafiq_*`)، العلاقات، القيود الفريدة والجزئية، وقيد النقاط الموجبة على PostgreSQL.
+- 🔌 **[مرجع واجهات البرمجة (`docs/API_Reference.md`)](docs/API_Reference.md)**
+  - توثيق جميع مسارات `/api/v1/*`، آلية مصادقة وتدوير JWT، الصلاحيات، وأمثلة الطلبات والاستجابات.
+- 🚀 **[دليل النشر والتشغيل والتوسع (`docs/Deployment_and_Operations.md`)](docs/Deployment_and_Operations.md)**
+  - النشر خطوة بخطوة على **Vercel + Neon**، الترحيلات الآمنة عبر الفروع، المراقبة، وخطة التوسع لآلاف المستخدمين.
+- 💻 **[دليل مجلد التطبيق المتكامل (`frontend/README.md`)](frontend/README.md)**
 
 ---
 
-## التشغيل المحلي (Local Development) — خطوة واحدة!
+## ⚡ التشغيل المحلي السريع (Local Development)
 
-بما أن الواجهة والـ Backend أصبحا معًا داخل `frontend/`، تحتاج إلى **طرفية واحدة فقط**:
+يعمل المشروع بالكامل (الواجهة + الـ API + الاتصال بقاعدة بيانات Neon) من نافذة طرفية واحدة:
 
 ```powershell
 cd frontend
 bun install
-bun run db:push
-bun run db:seed
-bun run dev
+bun run db:push   # مزامنة جداول Drizzle مع قاعدة بيانات Neon
+bun run db:seed   # تغذية الأهداف الـ 17 والشارات الـ 6 والتذكيرات الـ 10 الموثقة
+bun run dev       # تشغيل التطبيق على http://localhost:3000
 ```
 
-- افتح المتصفح على: `http://localhost:3000`
-- نقطة فحص الـ API والاتصال بـ Neon: `http://localhost:3000/api/v1/health`
-- **ملاحظة**: يقرأ المشروع `DATABASE_URL` تلقائيًا من `.env.local` (المرتبط بقاعدة **Neon PostgreSQL**).
+- **رابط التطبيق محليًا**: `http://localhost:3000`
+- **فحص صحة الـ API وقاعدة البيانات**: `http://localhost:3000/api/v1/health`
+
+### التحقق من سلامة الأنواع وبناء الإنتاج
+```powershell
+cd frontend
+bunx tsc --noEmit
+bun run build
+```
 
 ---
 
-## النشر السحابي الكامل على Vercel (بدون Render!)
+## 📁 هيكل المستودع
 
-1. ارفع المشروع على **GitHub**.
-2. في لوحة **Vercel** استورد المستودع واضبط:
-   - **Root Directory**: `frontend`
-3. أضف متغيرات البيئة في **Vercel → Settings → Environment Variables**:
-   - `DATABASE_URL` = رابط الاتصال من Neon (الموجود في `.env.local`)
-   - `JWT_SECRET` = نص سري عشوائي طويل (مثل 64 حرفًا)
-4. اضغط **Deploy** — يعمل الموقع والـ API وتطبيق الـ PWA معًا على رابط واحد سريع 24/7 بدون أي نوم للخادم!
+| المسار | المحتوى |
+| --- | --- |
+| `frontend/` | التطبيق المتكامل (**Next.js 15 UI + PWA + `/api/v1/*` Route Handlers + Drizzle ORM**) |
+| `docs/` | جميع وثائق المستخدمين والمطورين وتصميم قاعدة البيانات ومرجع الواجهات والنشر |
+| `files/` | وثائق المتطلبات الأولية المعتمدة (`PRD v1.0`، `System Architecture`، `Database Design`) |
+| `backend/` | *(نسخة Django المرجعية السابقة — محفوظة مؤقتًا كمرجع)* |
